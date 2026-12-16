@@ -1,0 +1,12 @@
+[
+ {"text":"Dr. A. Sample\nRx\n1. Tab Metformin 500mg twice daily\n2. Tab Lisinopril 10mg once daily\n3. Tab Atorvastatin 20mg at night",
+  "expected":[{"name":"Metformin","dose":"500mg","perDay":2},{"name":"Lisinopril","dose":"10mg","perDay":1},{"name":"Atorvastatin","dose":"20mg","perDay":1}]},
+ {"text":"Cap Amoxicillin 500 mg 1-1-1 for 5 days\nTab Paracetamol 650mg TID after food",
+  "expected":[{"name":"Amoxicillin","dose":"500mg","perDay":3},{"name":"Paracetamol","dose":"650mg","perDay":3}]},
+ {"text":"Tab Amlodipine 5mg OD\nTab Aspirin 75mg\nat bedtime",
+  "expected":[{"name":"Amlodipine","dose":"5mg","perDay":1},{"name":"Aspirin","dose":"75mg","perDay":1}]},
+ {"text":"Syp Cetirizine 5ml twice a day\nInj Insulin 10 units qid",
+  "expected":[{"name":"Cetirizine","dose":"5ml","perDay":2},{"name":"Insulin","dose":"10units","perDay":4}]},
+ {"text":"Tab Metf0rmin 5OOmg BD\nTab Lisinopr1l 10mg OD",
+  "expected":[{"name":"Metformin","dose":"500mg","perDay":2},{"name":"Lisinopril","dose":"10mg","perDay":1}]}
+]
