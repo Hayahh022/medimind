@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MediMind privacy notice</title><link rel="stylesheet" href="styles.css"></head>
+<title>MediMind privacy notice</title><link rel="stylesheet" href="styles.css"><script src="theme-init.js"></script></head>
 <body><main><section>
 <h1>Privacy notice</h1>
-<p>Last updated: December 2026. MediMind is a student demo project by Hayah Jamima, Jyothi Engineering College. Contact: open an issue on the project’s GitHub page. Please use made-up information only.</p>
+<p>Last updated: 22 December 2026. MediMind is a student demo project by Hayah Jamima, Jyothi Engineering College. Contact: open an issue on the project’s GitHub page. Please use made-up information only.</p>
 <h2>What we store</h2>
 <p>Your email address and password (the password is stored only as a secure hash by our login provider), plus what you choose to enter: medicines and dose times, which doses you marked taken, allergies, emergency contacts, and your health profile (name, date of birth, blood group, conditions, notes). We also record that you agreed to this notice and confirmed you are 18 or older.</p>
 <h2>Why</h2>
@@ -12,6 +12,14 @@
 <p>Your data is stored with Supabase (database and login) in the region chosen for this project’s Supabase database. Each account can only read its own rows; this is enforced by database rules. Pages load code libraries from public CDNs (jsDelivr and cdnjs), which can see your IP address, as any website host can.</p>
 <h2>Prescription scanner</h2>
 <p>Photos are read on your device by Tesseract.js. The photo is not uploaded or stored. The scanner downloads language data from a CDN. Nothing is saved until you confirm it.</p>
+<h2>AI and text-reading services</h2>
+<p>MediMind does not send your photos, medicines or health details to any AI or OCR provider. The scanner runs on your device. If an online reading or AI service is ever added, it will only be one that agrees in writing not to keep your data or use it to train its models, we will update this notice first, and it will ask for your permission before anything is sent.</p>
+<h2>How we protect it</h2>
+<p>Everything travels over HTTPS. Every request is tied to your signed-in account, and the database itself only returns rows that belong to you (or that you chose to share read-only with a caregiver, which you can stop at any time). Prescription files, if you save any, go to private storage in a folder only you can open and are shown through links that expire after one minute. Secret keys stay on the server, never in the app. Your health details are never put in web addresses, logs, analytics or error messages. The app has no advertising or tracking code, and sets no cookies.</p>
+<h2>Other companies that handle data</h2>
+<p>Supabase (database and login), Netlify (website hosting), jsDelivr and cdnjs (code libraries), and Google Fonts (text styles). The last three can see your IP address when your browser fetches from them; none of them receive your health data.</p>
+<h2>Settings and offline copy</h2>
+<p>Your display and reminder choices (text size, theme, colors, language, reminder times) are kept on your device and, unless you switch it off in Settings, on your account so they follow you to other devices. They never include medicines or health details. To work without a connection, MediMind keeps today’s medicine schedule and recent dose records on your device, plus any “taken” taps waiting to sync; this copy is removed when you sign out.</p>
 <h2>Your choices</h2>
 <p>Inside the app you can download all your data (JSON) and delete your account, which removes everything linked to it. Data is kept until you delete it. You can also contact us through GitHub.</p>
 <h2>Age</h2><p>MediMind is for adults (18+).</p>

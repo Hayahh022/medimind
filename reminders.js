@@ -7,7 +7,7 @@
   let P = { ...DEF, ...(ls.get('mm_rem') || {}) }, SN = ls.get('mm_snz') || {}, reg = null, pending = new URLSearchParams(location.search).get('take'), pushOn = false;
   const supported = 'Notification' in window, perm = () => supported ? Notification.permission : 'unsupported';
   const day = () => new Date().toLocaleDateString('en-CA');
-  const save = () => { ls.set('mm_rem', P); sync(); pushPrefs(); };
+  const save = () => { ls.set('mm_rem', P); sync(); pushPrefs(); if (typeof saveSettings === 'function') saveSettings(); };   // saveSettings stamps the time and lets prefs.js sync to the account
 
   // ----- service worker -----
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -20,7 +20,7 @@
       if (m.type === 'take') takeById(m.id); if (m.type === 'goto') A().go(m.v); });
   }
   const post = m => { const w = reg && (reg.active || navigator.serviceWorker.controller); if (w) w.postMessage(m); };
-  const data = () => A().data();
+  const data = () => A() ? A().data() : null;
   function sync(extra) {
     const d = data(); if (!d) return; post({ type: 'sync', day: day(), user: A().userKey(), prefs: P, snoozes: SN, meds: d.meds.map(m => ({ id: m.id, name: m.name, dose: m.dose, time: m.time.slice(0, 5) })), taken: [...d.taken], ...extra });
     if (!reg && P.on && perm() === 'granted') fallback();
@@ -112,7 +112,7 @@
       const r = reg && reg.active ? reg : ('serviceWorker' in navigator ? await Promise.race([navigator.serviceWorker.ready, new Promise(ok => setTimeout(ok, 3000, null))]) : null);
       if (r) await r.showNotification(MMCore.TITLE, o); else new Notification(MMCore.TITLE, { body: o.body, icon: o.icon, silent: o.silent });
       A().toast('Test sent. If you see nothing, check that your device allows browser notifications and Do Not Disturb is off.');
-    } catch (e) { A().toast('Could not show a notification: ' + e.message); }
+    } catch (e) { A().toast('Could not show a notification. Please check your browser’s notification settings.'); }
   }
   $('rTest').onclick = test;
   function changed() { if (wanted && perm() === 'granted' && !P.on) turnOn(); else status(); }
@@ -122,10 +122,20 @@
     SN = {}; try { localStorage.removeItem('mm_snz'); localStorage.removeItem('mm_sent'); } catch (x) {}
     post({ type: 'sync', day: day(), user: '', prefs: { on: false }, snoozes: {}, meds: [], taken: [] });
     try { if (reg) { (await reg.getNotifications()).forEach(n => n.close()); const s = await reg.pushManager.getSubscription(); if (s) await s.unsubscribe(); pushOn = false; } } catch (x) {} });
-  document.addEventListener('mm:data', () => { banner(); sync(); if (pending) takeById(pending); });
+  // Exact timer for the next dose: the reminder fires within a second of its time while MediMind is open (the 30 s check below is the backstop).
+  let nextT = 0;
+  function armNext() {
+    clearTimeout(nextT); const d = data(); if (!d || !d.meds.length) return; const n = new Date(), nowM = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; let best = Infinity;
+    d.meds.forEach(m => { if (d.taken.has(m.id)) return; const dt = +m.time.slice(0, 2) * 60 + +m.time.slice(3, 5) - nowM; if (dt > 0 && dt < best) best = dt; });
+    if (best < Infinity) nextT = setTimeout(() => { redraw(); post({ type: 'tick' }); }, best * 60000 + 300);
+  }
+  document.addEventListener('mm:data', () => { banner(); sync(); armNext(); if (pending) takeById(pending); });
   window.addEventListener('mm:view', () => { banner(); if (A().view() === 'settings') status(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { post({ type: 'getSnoozes' }); redraw(); } });
-  setInterval(() => { if (data() && data().meds.length) { redraw(); post({ type: 'tick' }); } }, 30000);   // keeps Due / Missed labels current and nudges the worker
-  window.MMRem = { snoozeUntil, take, snoozeMenu, takeById, prefs: () => P };
+  const sig = () => { const d = data(); return d ? d.meds.map(m => m.id + A().stOf(m) + snoozeUntil(m.id)).join() : ''; };
+  let lastSig = ''; document.addEventListener('mm:data', () => { lastSig = sig(); });
+  setInterval(() => { if (data() && data().meds.length) { if (sig() !== lastSig) redraw(); post({ type: 'tick' }); } }, 30000);   // only redraw when a label would change, so taps and animations are never cut off   // keeps Due / Missed labels current and nudges the worker
+  const apply = o => { Object.assign(P, o); ls.set('mm_rem', P); sync(); status(); banner(); };   // preferences arriving from the account (no write-back)
+  window.MMRem = { snoozeUntil, take, snoozeMenu, takeById, prefs: () => P, apply };
   status();
 })();
