@@ -59,3 +59,13 @@ create policy "own rows" on symptom_logs for all to authenticated
 
 -- v6 additions
 alter table symptom_logs add column if not exists duration text, add column if not exists at_time text;
+
+-- v7 additions (refill tracking and course length)
+alter table medicines
+   add column if not exists stock int check (stock >= 0),            -- pills you have now (null = not tracked)
+   add column if not exists pack_size int,                           -- last amount bought, offered again when you tap "Refilled"
+   add column if not exists pills_per_dose int not null default 1,
+   add column if not exists course_days int check (course_days > 0), -- prescribed length in days (null = ongoing)
+   add column if not exists start_date date default current_date,
+   add column if not exists refill_days int not null default 7,      -- remind when this many days of pills are left
+   add column if not exists refill_snooze date;                      -- "Remind tomorrow": hide the refill reminder until this day
