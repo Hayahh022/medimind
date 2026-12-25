@@ -6,17 +6,22 @@ import webpush from 'npm:web-push@3';
 webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT')!, Deno.env.get('VAPID_PUBLIC_KEY')!, Deno.env.get('VAPID_PRIVATE_KEY')!);
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+// Constant-time comparison, so the secret cannot be guessed from response timing.
+const same = (a: string, b: string) => { const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b); let d = x.length ^ y.length; for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] ?? 0) ^ (y[i] ?? 0); return d === 0; };
+// Only the scheduler calls this: POST, secret in a header (never in the URL), no CORS headers so browsers cannot call it. Nothing about users is logged.
 Deno.serve(async req => {
-  if (req.headers.get('x-cron-secret') !== Deno.env.get('CRON_SECRET')) return new Response('no', { status: 401 });
+  const secret = Deno.env.get('CRON_SECRET') ?? '';
+  if (req.method !== 'POST' || !secret || !same(req.headers.get('x-cron-secret') ?? '', secret)) return new Response('no', { status: 401 });
   const { data: subs } = await db.from('push_subscriptions').select('*'); let sent = 0;
   for (const s of subs ?? []) {
     const p = s.prefs ?? {}; if (!p.on) continue;
     const now = new Date(), day = now.toLocaleDateString('en-CA', { timeZone: s.tz }), hm = now.toLocaleTimeString('en-GB', { timeZone: s.tz, hour: '2-digit', minute: '2-digit' }), nowM = mins(hm);
     const quiet = p.quiet && (mins(p.qs) < mins(p.qe) ? nowM >= mins(p.qs) && nowM < mins(p.qe) : nowM >= mins(p.qs) || nowM < mins(p.qe));
-    const { data: meds } = await db.from('medicines').select('id,name,dose,time').eq('user_id', s.user_id);
+    const { data: meds } = await db.from('medicines').select('id,name,dose,time,start_date,course_days').eq('user_id', s.user_id);   // needs migration_v7.sql
     const { data: logs } = await db.from('dose_logs').select('medicine_id').eq('user_id', s.user_id).eq('day', day);
     const taken = new Set((logs ?? []).map((l: any) => l.medicine_id)), rec = s.sent ?? {};
     for (const m of meds ?? []) {
+      if (m.course_days && m.start_date) { const last = new Date(m.start_date + 'T00:00:00Z'); last.setUTCDate(last.getUTCDate() + m.course_days - 1); if (day > last.toISOString().slice(0, 10)) continue; }   // course finished: no reminders
       const late = nowM - mins(m.time); if (taken.has(m.id) || late < 0 || late > 240) continue;
       const r = rec[m.id]?.day === day ? rec[m.id] : null, last = r ? new Date(r.last).getTime() : 0;
       const fire = !r || (!quiet && p.repeat > 0 && Date.now() - last >= p.repeat * 60000 && r.n < 8); if (!fire) continue;
@@ -28,4 +33,3 @@ Deno.serve(async req => {
   }
   return new Response(JSON.stringify({ sent }));
 });
-
