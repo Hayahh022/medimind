@@ -8,8 +8,26 @@ const put = async v => { const d = await idb(); return new Promise(ok => { const
 const say = async m => (await clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage(m));
 const merge = (a = {}, b = {}) => { const o = { ...a }; for (const k in b) if (!o[k] || b[k].until > o[k].until) o[k] = b[k]; return o; };
 
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+// ---------- Offline: keep the app itself (never your health data) so it opens without a connection ----------
+const CACHE = 'mm-shell-v28', CDN = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const SHELL = ['./', 'index.html', 'privacy.html', 'styles.css', 'hero.css', 'manifest.webmanifest', 'config.js', 'theme-init.js', 'storage.js', 'icons.js', 'remind-core.js', 'app.js', 'parser.js', 'preprocess.js', 'scan.js', 'refill.js', 'health.js',
+  'account.js', 'meds-data.js', 'art-data.js', 'scene.js', 'hero.js', 'ui.js', 'reminders.js', 'prefs.js', 'lang-hi.js', 'lang-ml.js', 'emergency.js', 'i18n.js', 'offline.js', 'assets/favicon.png', 'assets/icon-192.png', 'assets/logo-word-light.png', 'assets/logo-word-dark.png', 'assets/logo-word-ink.png', 'assets/logo-word-white.png', 'assets/hero-art.jpg', 'assets/hero-art-dark.jpg'];
+const LIBS = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];   // needed to start the app, so saved at install (the first visit loads it before this worker is in charge)
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled([...SHELL.map(u => c.add(u)), ...LIBS.map(u => fetch(u, { mode: 'cors' }).then(r => c.put(u, r)))]))); });
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('mm-shell-') && k !== CACHE) await caches.delete(k); await clients.claim(); })()));
+const keep = async (req, res) => { if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(), c = await caches.open(CACHE); c.put(req, copy); } return res; };
+self.addEventListener('fetch', e => {
+  const r = e.request; if (r.method !== 'GET') return; const u = new URL(r.url);
+  if (u.origin === location.origin) {                              // our own files: newest when online (3 s patience), saved copy otherwise
+    if (u.pathname.endsWith('/sw.js')) return;
+    e.respondWith((async () => {
+      const net = fetch(r).then(res => keep(r, res)), hit = () => caches.match(r, { ignoreSearch: true }).then(m => m || (r.mode === 'navigate' ? caches.match('index.html') : undefined));
+      try { return await Promise.race([net, new Promise((_, no) => setTimeout(no, 3000))]); } catch (x) { net.catch(() => {}); return (await hit()) || net; }
+    })());
+  } else if (CDN.includes(u.hostname)) {                           // libraries and fonts: saved copy first, refreshed in the background
+    e.respondWith((async () => { const m = await caches.match(r); const net = fetch(r).then(res => keep(r, res)).catch(() => m); return m || net; })());
+  }                                                                 // everything else (the database and login) is never touched or stored
+});
 
 async function closeDone(st) {                                  // a dose recorded as taken stops its notification at once
   const t = new Set(st.taken || []); (await self.registration.getNotifications()).forEach(n => { if (n.data && t.has(n.data.id)) n.close(); });
@@ -41,6 +59,11 @@ self.addEventListener('notificationclick', e => {
   if (e.action === 'snooze') return e.waitUntil((async () => {   // snooze: the dose stays pending; the next reminder comes after the chosen time
     const st = (await get()) || { prefs: {}, snoozes: {} }, mins = (st.prefs && st.prefs.snooze) || 10, v = { day: new Date().toLocaleDateString('en-CA'), until: Date.now() + mins * 60000 };
     st.snoozes = { ...(st.snoozes || {}), [id]: v }; await put(st); await say({ type: 'snoozed', id, ...v }); })());
+  if (n.data && n.data.refill) return e.waitUntil((async () => {          // refill reminder: "Remind Tomorrow" / "Refilled" are finished inside MediMind
+    const act = e.action || 'rf-open', all = await clients.matchAll({ type: 'window', includeUncontrolled: true }), c = all.find(x => 'focus' in x);
+    if (c) { await c.focus(); if (act !== 'rf-open') c.postMessage({ type: 'refill', act, key: n.data.refill }); else c.postMessage({ type: 'goto', v: 'medicines' }); }
+    else await clients.openWindow(act === 'rf-open' ? './#medicines' : `./?rf=${act}:${encodeURIComponent(n.data.refill)}#medicines`);
+  })());
   const url = e.action === 'take' ? `./?take=${encodeURIComponent(id)}#schedule` : './#schedule';
   e.waitUntil((async () => {
     const all = await clients.matchAll({ type: 'window', includeUncontrolled: true }), c = all.find(x => 'focus' in x);

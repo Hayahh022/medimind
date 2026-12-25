@@ -2,14 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MediMind – your medicine companion</title>
 <meta name="description" content="MediMind is a calm, private medicine reminder: schedule, reminders, symptom notes, patient information and a prescription scanner.">
-<meta name="theme-color" content="#0B1129"><meta property="og:title" content="MediMind"><meta property="og:description" content="A calm, private medicine reminder.">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#3F5A27"><meta property="og:title" content="MediMind"><meta property="og:description" content="A calm, private medicine reminder.">
 <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=DM+Sans:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Noto+Serif+Devanagari:wght@600&family=Noto+Serif+Malayalam:wght@600&family=Noto+Sans+Devanagari:wght@500;600&family=Noto+Sans+Malayalam:wght@500;600&display=swap">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="hero.css"></head>
 <body>
+<svg width="0" height="0" class="sr" aria-hidden="true"><filter id="cb-rg"><feColorMatrix type="matrix" values="1.000 0.000 0.000 0 0 0.163 0.724 0.113 0 0 0.455 -0.646 1.191 0 0 0 0 0 1 0"/></filter><filter id="cb-by"><feColorMatrix type="matrix" values="0.740 -0.407 0.666 0 0 0.074 0.585 0.339 0 0 0.000 0.000 1.000 0 0 0 0 0 1 0"/></filter></svg>
 <p class="demo">Demo project: please use made-up data only, never real health information.</p>
-<header class="top"><a class="brand" href="#" data-go="brand" aria-label="MediMind home"><img class="bw lw-l" src="assets/logo-word-light.png" alt="MediMind"><img class="bw lw-d" src="assets/logo-word-dark.png" alt="MediMind"></a>
+<a class="skip" href="#" id="skip">Skip to main content</a>
+<header class="top"><a class="brand" href="#" data-go="brand" aria-label="MediMind home"><img class="bw lw-l" src="assets/logo-word-ink.png" alt="MediMind"><img class="bw lw-d" src="assets/logo-word-white.png" alt="MediMind"></a>
 <nav id="nav" class="nav" aria-label="Main" hidden>
 <button class="nb" data-go="home" aria-label="Dashboard"><i data-i="dashboard"></i><span class="lbl">Dashboard</span></button>
 <button class="nb" data-go="schedule" aria-label="Schedule"><i data-i="calendar"></i><span class="lbl">Schedule</span></button>
@@ -17,41 +19,108 @@
 <button class="nb" data-go="medicines" aria-label="Medicines"><i data-i="pill"></i><span class="lbl">Medicines</span></button>
 <button class="nb" data-go="health" aria-label="Patient information"><i data-i="heart"></i><span class="lbl">Patient</span></button>
 <button class="nb" data-go="settings" aria-label="Settings"><i data-i="settings"></i><span class="lbl">Settings</span></button></nav>
-<div class="hbar"><div class="dispwrap"><button id="dispBtn" class="hb" aria-haspopup="true" aria-expanded="false" aria-controls="dispMenu" aria-label="Display settings"><i data-i="sun"></i><span class="lbl">Display</span></button>
+<div class="hbar"><button id="sos" class="hb sosb" type="button" hidden aria-haspopup="dialog" aria-label="Emergency"><i data-i="siren"></i><span class="lbl">Emergency</span></button><div class="dispwrap"><button id="dispBtn" class="hb" aria-haspopup="true" aria-expanded="false" aria-controls="dispMenu" aria-label="Display settings"><i data-i="sun"></i><span class="lbl">Display</span></button>
 <div id="dispMenu" hidden role="group" aria-label="Display settings">
-<p class="opt-h"><i data-i="text"></i>Text size</p><div class="pills"><button data-k="size" data-val="18">Small</button><button data-k="size" data-val="22">Medium</button><button data-k="size" data-val="26">Large</button></div>
-<p class="opt-h"><i data-i="moon"></i>Theme</p><div class="pills"><button data-k="theme" data-val="light">Light</button><button data-k="theme" data-val="dark">Dark</button></div>
-<p class="opt-h"><i data-i="palette"></i>Colors</p><div class="pills"><button data-k="cb" data-val="">Default</button><button data-k="cb" data-val="cb">Colorblind-friendly</button></div></div>
-<div hidden><select id="size"><option value="18">Small</option><option value="22">Medium</option><option value="26">Large</option></select><select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select><select id="cb"><option value="">Default</option><option value="cb">Colorblind-friendly</option></select></div></div>
-<a href="#" id="loginLink" data-go="login" class="btnlink">Log in</a><button id="out" class="hb" hidden aria-label="Log out"><i data-i="logout"></i><span class="lbl">Log out</span></button></div></header>
+<p class="opt-h"><i data-i="text"></i>Text size</p><div class="pills"><button data-k="size" data-val="s">Small</button><button data-k="size" data-val="m">Medium</button><button data-k="size" data-val="l">Large</button><button data-k="size" data-val="xl">Extra large</button></div>
+<p class="opt-h"><i data-i="moon"></i>Theme</p><div class="pills"><button data-k="theme" data-val="light"><i data-i="sun"></i>Light</button><button data-k="theme" data-val="dark"><i data-i="moon"></i>Dark</button><button data-k="theme" data-val="auto"><i data-i="sparkles"></i>Same as device</button></div>
+<p class="opt-h"><i data-i="palette"></i>Colors</p><div class="pills"><button data-k="cb" data-val=""><i data-i="palette"></i>Standard</button><button data-k="cb" data-val="rg"><i data-i="eye"></i>Red-green friendly</button><button data-k="cb" data-val="by"><i data-i="eye"></i>Blue-yellow friendly</button><button data-k="cb" data-val="hc"><i data-i="sun"></i>High contrast</button></div></div>
+<div hidden><select id="size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select><select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Same as device</option></select><select id="cb"><option value="">Standard</option><option value="rg">Red-green friendly</option><option value="by">Blue-yellow friendly</option><option value="hc">High contrast</option></select><select id="grace"><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option></select><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ml">മലയാളം</option></select></div></div>
+<a href="#" id="loginLink" data-go="login" class="btnlink">Log in</a><button id="hdrStart" class="solid" type="button" data-go="register">Get started</button><button id="out" class="hb" hidden aria-label="Log out"><i data-i="logout"></i><span class="lbl">Log out</span></button></div></header>
+<div id="offBar" class="offbar" role="status" hidden><i data-i="alert"></i><span id="offTxt"></span></div>
 <div id="rbanner" hidden></div>
 
 <div data-v="landing">
-<section class="hero"><canvas id="pond" aria-hidden="true"></canvas>
-<div class="heroTxt"><h1 class="hlogo"><img src="assets/logo-word-dark.png" alt="MediMind"></h1><p>A gentler way to take care of today.</p>
-<button id="enter" class="solid">Get started</button><button id="scrollDown" class="ghost">Explore MediMind <i data-i="chevDown"></i></button><small>Touch the water. Breathe.</small></div></section>
-<section id="problems" class="band"><p class="eyebrow">Why it feels hard</p><h2>Looking after your health shouldn’t feel scattered.</h2>
-<div class="three">
-<article class="card"><span class="chip-i due"><i data-i="bell"></i></span><h3>Reminders live everywhere</h3><p class="mu">Morning, afternoon and night medicines are easy to lose track of between phone alarms, notes and memory.</p></article>
-<article class="card"><span class="chip-i bad"><i data-i="alert"></i></span><h3>Unclear stakes when a dose slips</h3><p class="mu">It’s hard to remember why consistency matters for blood sugar, blood pressure or cholesterol, and what to do next.</p></article>
-<article class="card"><span class="chip-i vio"><i data-i="activity"></i></span><h3>Symptoms and routine never meet</h3><p class="mu">How you feel day to day is rarely connected to what you took, so appointments start from a blank page.</p></article></div></section>
-<section class="band soft"><p class="eyebrow">What MediMind does</p><h2>Everything for your day, in one calm place.</h2>
-<div class="three"><article class="card"><span class="chip-i"><i data-i="bellRing"></i></span><h3>Medication reminders</h3><p class="mu">Clear times and gentle notifications.</p></article><article class="card"><span class="chip-i ok"><i data-i="checkCircle"></i></span><h3>Daily tracking</h3><p class="mu">Mark each dose taken, or undo it.</p></article><article class="card"><span class="chip-i bad"><i data-i="alert"></i></span><h3>Missed dose guidance</h3><p class="mu">See what slipped, and what to do next.</p></article>
-<article class="card"><span class="chip-i vio"><i data-i="activity"></i></span><h3>Symptom tracking</h3><p class="mu">Note how you feel, with severity and duration.</p></article><article class="card"><span class="chip-i"><i data-i="heart"></i></span><h3>Patient information</h3><p class="mu">Allergies, history and contacts, organised in tables.</p></article><article class="card"><span class="chip-i due"><i data-i="scan"></i></span><h3>Prescription scanner</h3><p class="mu">Photograph a prescription and review before saving.</p></article></div>
-<button id="enter2" class="solid">Get started</button></section></div>
-
-<div data-v="login" hidden><main class="narrow"><section id="auth" class="card"><h1 style="text-align:center">Welcome back</h1><p class="mu" style="text-align:center;margin-top:0">Let’s take care of today.</p>
-<form id="authForm"><label class="f full">Email<input id="email" type="email" required autocomplete="email"></label>
+<!-- ============ 1. HERO: a storybook illustration that breathes ============ -->
+<section class="hero"><div id="heroSlot" class="pondslot"><div id="scene" class="art" role="img" aria-label="An illustration of a woman with long brown hair sitting cross-legged among leaves and flowers, eyes closed, one hand on her chest and one on her belly, breathing calmly. Her hair and the leaves move gently."><img class="lw-l" src="assets/hero-art.jpg" alt="" width="1358" height="1159" decoding="async"><img class="lw-d" src="assets/hero-art-dark.jpg" alt="" width="1358" height="1159" decoding="async"><canvas class="gl" aria-hidden="true"></canvas><canvas class="fx" aria-hidden="true"></canvas></div></div>
+<div class="heroTxt"><h1 class="hlogo"><img class="lw-l" src="assets/logo-word-ink.png" alt="MediMind"><img class="lw-d" src="assets/logo-word-white.png" alt="MediMind"></h1><p>A gentler way to take care of today.</p>
+<div class="heroBtns"><button id="enter" class="solid">Get started</button><button id="scrollDown" class="ghost">Explore MediMind <i data-i="chevDown"></i></button></div>
+<ul class="heroMeta"><li><i data-i="bellRing"></i>Gentle reminders</li><li><i data-i="wind"></i>Works offline</li><li><i data-i="activity"></i>Symptom tracking</li><li><i data-i="file"></i>A summary for your doctor</li></ul>
+<p class="breathcue" aria-hidden="true"><span class="bc-dot"></span><span class="bc-t"><span class="bc-in">Breathe in</span><span class="bc-out">Breathe out</span></span></p></div>
+<div class="flow" id="flow"><svg class="wave wside" viewBox="0 0 100 600" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="flowG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset="0" class="g1"/><stop offset="1" class="g2"/></linearGradient></defs><path class="w2" d="M100 0H62C20 90 8 170 40 260S52 430 24 500S30 570 44 600H100Z"/><path class="w1" d="M100 0H86C50 80 40 170 66 255S80 420 52 495S56 570 68 600H100Z"/></svg><svg class="wave wtop" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path class="w2" d="M0 100V52C90 12 170 8 260 36S430 58 500 26S570 24 600 34V100Z"/><path class="w1" d="M0 100V80C80 46 170 40 255 64S420 80 495 50S570 50 600 60V100Z"/></svg><div class="flowIn"><button type="button" class="flowX" data-go="landing" aria-label="Close"><i data-i="x"></i></button>
+<section id="auth" class="authcard" data-f="login" aria-labelledby="hLogin" hidden><h2 id="hLogin" tabindex="-1">Welcome back</h2><p class="sub">Log in to see today’s doses.</p>
+<form id="authForm"><label class="f full">Email<input id="email" maxlength="254" type="email" required autocomplete="email" placeholder="you@example.com" inputmode="email"></label>
 <label class="f full">Password<span class="pwrow"><input id="pw" type="password" required autocomplete="current-password"><button type="button" class="alt" data-toggle="pw" aria-pressed="false">Show</button></span></label>
-<button class="solid full">Log in</button></form><p><a href="#" id="forgot">Forgot password?</a></p><p id="msg" role="status"></p>
-<p class="mu">New to MediMind? <a href="#" data-go="register">Create an account</a></p></section></main></div>
-<div data-v="register" hidden><main class="narrow"><section id="rgcard" class="card"><h1 style="text-align:center">Create your account</h1>
-<form id="rgForm"><label class="f full">Name<input id="rgName" required autocomplete="name"></label><label class="f full">Email<input id="rgEmail" type="email" required autocomplete="email"></label>
-<label class="f full">Password (10+ characters)<span class="pwrow"><input id="rgPw" type="password" required autocomplete="new-password"><button type="button" class="alt" data-toggle="rgPw" aria-pressed="false">Show</button></span></label>
-<label class="f full">Confirm password<input id="rgPw2" type="password" required autocomplete="new-password"></label>
-<label class="f full">Date of birth (MediMind is for adults, 18 or older)<input id="rgDob" type="date" required autocomplete="bday"></label>
+<p class="fgt"><a href="#" id="forgot">Forgot password?</a></p>
+<button class="solid full">Log in</button></form><p id="msg" role="status"></p>
+<p class="swap">New to MediMind? <a href="#" data-go="register">Create an account</a></p></section>
+<section id="rgcard" class="authcard" data-f="register" aria-labelledby="hReg" hidden><h2 id="hReg" tabindex="-1">Create your account</h2><p class="sub">It takes about a minute. You can change everything later.</p>
+<form id="rgForm"><label class="f full">Name<input id="rgName" maxlength="120" required autocomplete="name"></label><label class="f full">Email<input id="rgEmail" maxlength="254" type="email" required autocomplete="email" inputmode="email"></label>
+<div class="f full"><label for="rgPw">Password</label><span class="pwrow"><input id="rgPw" type="password" required autocomplete="new-password" aria-describedby="pwHint"><button type="button" class="alt" data-toggle="rgPw" aria-pressed="false">Show</button></span>
+<span class="meter" id="pwMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="hint" id="pwHint" aria-live="polite">Use at least 10 characters. A few random words work well.</span></div>
+<div class="f full"><label for="rgPw2">Confirm password</label><input id="rgPw2" type="password" required autocomplete="new-password" aria-describedby="pw2Hint"><span class="hint" id="pw2Hint" aria-live="polite"></span></div>
+<div class="f full dob"><label for="rgDob">Date of birth</label><input id="rgDob" type="date" required autocomplete="bday" aria-describedby="dobNote"><small id="dobNote">MediMind is for adults, 18 or older.</small></div>
 <label class="chk"><input type="checkbox" id="agree"><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a> and agree that MediMind stores the health information I enter.</span></label>
-<button class="solid full">Create account</button></form><p id="rgMsg" role="status"></p><p class="mu">Already have an account? <a href="#" data-go="login">Log in</a></p></section></main></div>
+<button class="solid full">Create account</button></form><p id="rgMsg" role="status"></p><p class="swap">Already have an account? <a href="#" data-go="login">Log in</a></p></section>
+</div></div></section>
+
+<!-- ============ 2. THE PROBLEM, said plainly ============ -->
+<section id="problems" class="lp lp-say"><div class="in">
+<h2>Looking after your health shouldn’t feel scattered.</h2>
+<div class="say"><p><b>Reminders live everywhere</b>Morning, afternoon and night medicines are easy to lose track of between phone alarms, notes and memory.</p>
+<p><b>Unclear stakes when a dose slips</b>It’s hard to remember why consistency matters for blood sugar, blood pressure or cholesterol, and what to do next.</p>
+<p><b>Symptoms and routine never meet</b>How you feel day to day is rarely connected to what you took, so appointments start from a blank page.</p></div></div></section>
+
+<!-- ============ 3. LIVE DEMO: tap Taken ============ -->
+<section class="lp lp-demo"><div class="in demo2">
+<div class="demo-copy"><h2>Everything for your day, in one calm place.</h2>
+<p class="lead">Each dose has a time, a name and one button. Tap it when you’ve taken it, tap again if you tapped by mistake.</p>
+</div>
+<div class="phone" role="group" aria-label="Example of today’s medicines">
+<div class="ph-top"><div><span class="ph-h">Today</span><span class="ph-d" id="demoDate"></span></div>
+<div class="ph-ring" id="demoRing" role="img" aria-label="0 of 3 doses taken"><b id="demoCount">0/3</b></div></div>
+<ul class="doses" id="doses">
+<li><span class="dt">08:00</span><span class="dn"><b>Vitamin D</b><small>1 tablet, with breakfast</small></span><button type="button" class="tk" aria-pressed="false"><i data-i="check"></i><span>Taken</span></button></li>
+<li><span class="dt">13:00</span><span class="dn"><b>Metformin</b><small>500 mg, after lunch</small></span><button type="button" class="tk" aria-pressed="false"><i data-i="check"></i><span>Taken</span></button></li>
+<li><span class="dt">20:00</span><span class="dn"><b>Amlodipine</b><small>5 mg, after dinner</small></span><button type="button" class="tk" aria-pressed="false"><i data-i="check"></i><span>Taken</span></button></li></ul>
+<p class="ph-done" id="demoDone" role="status" aria-live="polite"></p></div></div></section>
+
+<!-- ============ 4. WHAT IS INSIDE ============ -->
+<section class="lp lp-bento"><div class="in"><h2>Built around the moments that slip.</h2>
+<div class="bento">
+<article class="bt b-rem"><span class="chip-i"><i data-i="bellRing"></i></span><h3>Medication reminders</h3><p>Clear times and gentle notifications.</p>
+<div class="nstack" aria-hidden="true"><div class="notif past"><span class="n-ic"><i data-i="check"></i></span><span class="n-tx"><b>Metformin</b><small>500 mg · 13:00</small></span><span class="n-bt">Taken</span></div><div class="notif" aria-hidden="true"><span class="n-ic"><i data-i="pill"></i></span><span class="n-tx"><b>Time for Amlodipine</b><small>5 mg · 20:00</small></span><span class="n-bt">Taken</span></div></div></article>
+<article class="bt b-ref"><span class="chip-i"><i data-i="battery"></i></span><h3>Refill reminders</h3><p>Tell MediMind how many tablets you have. It reminds you before they run out, and stops when your course ends.</p>
+<div class="stock" aria-hidden="true"><div class="st-bar"><i></i></div><small>9 days of tablets left</small></div></article>
+<article class="bt b-mis"><span class="chip-i"><i data-i="alert"></i></span><h3>Missed dose guidance</h3><p>See what slipped, and what to do next, in the words your doctor gave you.</p>
+<div class="ex-note" aria-hidden="true"><span class="miss"><i data-i="clock"></i>Missed 08:00</span><span class="nt">Your own note appears here, for example “Take it when you remember, unless the next dose is close.”</span></div></article>
+<article class="bt b-sym"><span class="chip-i"><i data-i="activity"></i></span><h3>Symptom tracking</h3><p>Note how you feel, with severity and duration.</p>
+<div class="bars" aria-hidden="true"><i style="--h:30%"></i><i style="--h:55%"></i><i style="--h:40%"></i><i style="--h:80%"></i><i style="--h:25%"></i><i style="--h:60%"></i><i style="--h:35%"></i></div></article>
+<article class="bt b-scn"><span class="chip-i"><i data-i="scan"></i></span><h3>Prescription scanner</h3><p>Photograph a prescription and review before saving.</p>
+<div class="scanviz" aria-hidden="true"><span></span><span></span><span></span><span></span><em></em></div></article>
+<article class="bt b-emg"><span class="chip-i"><i data-i="siren"></i></span><h3>Emergency, one tap away</h3><p>Big call buttons for ambulance and helpline numbers, on every page once you’re logged in.</p>
+<div class="sos2" aria-hidden="true"><span><i data-i="phone"></i>Call 108</span><span class="alt"><i data-i="phone"></i>Call 112</span></div></article>
+<article class="bt b-pdf"><span class="chip-i"><i data-i="file"></i></span><h3>A summary for your doctor</h3><p>Medicines, allergies and history on one page, as a PDF locked with a password you choose.</p></article>
+</div></div></section>
+
+<!-- ============ 5. HOW IT WORKS (a real sequence) ============ -->
+<section class="lp lp-how"><div class="in"><h2>Set it up once. Then just tap.</h2>
+<ol class="steps">
+<li class="on"><button type="button" class="sn" aria-expanded="true" aria-controls="step1" aria-label="Step 1: Add your medicines">1</button><div class="sd" id="step1"><div><h3>Add your medicines</h3><p>Type them in, or scan a prescription and check what it found.</p></div></div></li>
+<li><button type="button" class="sn" aria-expanded="false" aria-controls="step2" aria-label="Step 2: Get a gentle nudge">2</button><div class="sd" id="step2"><div><h3>Get a gentle nudge</h3><p>A notification when it’s time, even when the app is closed.</p></div></div></li>
+<li><button type="button" class="sn" aria-expanded="false" aria-controls="step3" aria-label="Step 3: Tap Taken">3</button><div class="sd" id="step3"><div><h3>Tap Taken</h3><p>Your day fills in, and you can see how the week went.</p></div></div></li></ol></div></section>
+
+<!-- ============ 6. PRIVACY ============ -->
+<section class="lp lp-priv"><div class="in priv">
+<div><h2>Your health details stay yours.</h2><p class="lead">MediMind is built so that only you can open your records.</p><a class="plink" href="privacy.html"><i data-i="shield"></i>Read the privacy notice</a></div>
+<ul class="files">
+<li class="on"><button type="button" class="tab" aria-expanded="true" aria-controls="file1"><i data-i="shield"></i>Only you</button><div class="sheet"><div class="fd" id="file1"><div><h3>Only your account can open your records.</h3><p>The database itself refuses everyone else.</p></div></div></div></li>
+<li><button type="button" class="tab" aria-expanded="false" aria-controls="file2"><i data-i="eye"></i>No tracking</button><div class="sheet"><div class="fd" id="file2"><div><h3>No ads and no tracking code.</h3><p>Nothing about your health is sent to analytics.</p></div></div></div></li>
+<li><button type="button" class="tab" aria-expanded="false" aria-controls="file3"><i data-i="scan"></i>Stays on device</button><div class="sheet"><div class="fd" id="file3"><div><h3>Prescription photos are read on your device.</h3><p>They aren’t sent to an online reading service.</p></div></div></div></li>
+<li><button type="button" class="tab" aria-expanded="false" aria-controls="file4"><i data-i="download"></i>Your copy</button><div class="sheet"><div class="fd" id="file4"><div><h3>Download or delete everything, any time.</h3><p>From Settings, in two taps.</p></div></div></div></li>
+<li><button type="button" class="tab" aria-expanded="false" aria-controls="file5"><i data-i="person"></i>Adults only</button><div class="sheet"><div class="fd" id="file5"><div><h3>For adults, 18 and over.</h3><p>We ask your date of birth when you sign up.</p></div></div></div></li></ul></div></section>
+
+<!-- ============ 7. EASY ON EVERY EYE ============ -->
+<section class="lp lp-ease"><div class="in ease">
+<div><h2>Easy on every eye, in your own language.</h2><p class="lead">Choose a text size that suits you. Switch to dark mode, a colour-friendly palette or high contrast. Turn animations off. Use MediMind in English, Hindi or Malayalam.</p></div>
+<div class="playbox" aria-label="Try text size and language">
+<div class="seg" role="group" aria-label="Text size"><button type="button" data-sz="s" aria-pressed="false">Small</button><button type="button" data-sz="m" aria-pressed="true">Medium</button><button type="button" data-sz="l" aria-pressed="false">Large</button><button type="button" data-sz="xl" aria-pressed="false">Extra large</button></div>
+<p class="sample" id="sample"><span lang="en" class="on">Time for your morning tablet.</span><span lang="hi">आपकी सुबह की गोली लेने का समय हो गया है।</span><span lang="ml">നിങ്ങളുടെ രാവിലത്തെ ഗുളിക കഴിക്കേണ്ട സമയമായി.</span></p>
+<div class="seg" role="group" aria-label="Language"><button type="button" data-lg="en" aria-pressed="true">English</button><button type="button" data-lg="hi" lang="hi" aria-pressed="false">हिन्दी</button><button type="button" data-lg="ml" lang="ml" aria-pressed="false">മലയാളം</button></div></div></div></section>
+
+<!-- ============ 8. CLOSING ============ -->
+<section class="lp lp-end"><div class="in"><h2>Start with today.</h2><p class="lead">Free to use. It takes about a minute to set up.</p>
+<div class="endBtns"><button id="enter2" class="solid">Get started</button><button type="button" class="alt" data-go="login">Log in</button></div></div></section>
+</div>
 
 <div id="app" hidden><main>
 <!-- ============ DASHBOARD: the day at a glance ============ -->
@@ -64,6 +133,7 @@
 <div class="stat"><span class="chip-i ok"><i data-i="checkCircle"></i></span><div><b id="o3">0</b><span>Taken</span></div></div>
 <div class="stat"><span class="chip-i bad"><i data-i="alert"></i></span><div><b id="o4">0</b><span>Missed</span></div></div>
 <div class="stat"><span class="chip-i vio"><i data-i="trend"></i></span><div><b id="o5">–</b><span>7-day adherence</span></div></div></div>
+<div id="refillBox" class="rfbox"></div>
 <section class="card sum" id="sumCard" role="status"><div class="confetti" aria-hidden="true"></div><div class="sm"><span class="big" id="sumIcon"><i data-i="sparkles"></i></span><div style="flex:1"><h2 id="sumH">Today’s summary</h2><p class="mu" id="sum" style="margin:.2rem 0 .5rem"></p><div class="bar" aria-hidden="true"><i id="pgFill"></i></div></div></div></section>
 <div class="two">
 <section class="card"><div class="ch"><span class="chip-i"><i data-i="clock"></i></span><h2>Up next today</h2><button class="more" data-go="schedule" aria-label="Open schedule">Schedule <i data-i="chevRight"></i></button></div><ul id="upList" class="mini dl"></ul></section>
@@ -79,10 +149,11 @@
 
 <!-- ============ MEDICINES ============ -->
 <div data-v="medicines" hidden><div class="mhead"><div><h1>My medicines</h1><p class="mu" style="margin:0">Manage your medicines and learn about each one.</p></div>
-<div class="macts"><button id="addMedBtn" class="solid"><i data-i="plus"></i>Add medicine</button><button id="scanToggle" class="scanb" aria-expanded="false" aria-controls="scanCard"><i data-i="scan"></i>Scan prescription</button></div></div>
-<section id="addMed" class="card panel" hidden><div class="ch"><span class="chip-i"><i data-i="plus"></i></span><h2>Add a medicine</h2></div><form id="medForm"><label class="f">Medicine name<input id="mn" required></label><label class="f">Dosage<input id="md" placeholder="e.g. 500mg"></label><label class="f">What it is used for<input id="mp"></label>
+<div class="macts"><button id="addMedBtn" class="solid"><i data-i="plus"></i>Add medicine</button><button id="scanToggle" class="solid" aria-expanded="false" aria-controls="scanCard"><i data-i="scan"></i>Scan prescription</button></div></div>
+<section id="addMed" class="card panel" hidden><div class="ch"><span class="chip-i"><i data-i="plus"></i></span><h2>Add a medicine</h2></div><form id="medForm"><label class="f">Medicine name<input id="mn" maxlength="120" required></label><label class="f">Dosage<input id="md" maxlength="60" placeholder="e.g. 500mg"></label><label class="f">What it is used for<input id="mp" maxlength="300"></label>
 <fieldset class="f"><legend>Dose times</legend><div id="mtimes"></div><button type="button" id="addTime" class="alt"><i data-i="plus"></i>Add another time</button></fieldset>
-<label class="f full">If you miss a dose (from your doctor or pharmacist)<textarea id="mi"></textarea></label><div class="pills"><button class="solid">Save medicine</button><button type="button" id="medCancel" class="alt">Cancel</button></div></form><p id="medMsg" role="status"></p></section>
+<details class="more2 full rf-opt"><summary><i data-i="pill"></i>Course and supply (optional)</summary><p class="mu" style="margin:.2rem 0 .6rem">Tell MediMind how long you are prescribed this and how many pills you have. It stops reminding when the course ends and tells you when to refill.</p><div style="display:flex;flex-wrap:wrap;gap:.8rem"><label class="f">Prescribed for (days)<input id="mcd" type="number" min="1" max="3650" inputmode="numeric" placeholder="Leave empty if ongoing"></label><label class="f">Pills you have now<input id="ms" type="number" min="0" max="100000" inputmode="numeric" placeholder="e.g. 30"></label><label class="f">Pills per dose<input id="mpp" type="number" min="1" max="20" value="1" inputmode="numeric"></label><label class="f">Remind me when this many days are left<input id="mrd" type="number" min="1" max="60" value="7" inputmode="numeric"></label></div></details>
+<label class="f full">If you miss a dose (from your doctor or pharmacist)<textarea id="mi" maxlength="300"></textarea></label><div class="pills"><button class="solid">Save medicine</button><button type="button" id="medCancel" class="alt">Cancel</button></div></form><p id="medMsg" role="status"></p></section>
 <section class="card panel scan" id="scanCard" hidden><div class="ch"><span class="chip-i vio"><i data-i="scan"></i></span><h2>Scan a prescription</h2></div>
 <p class="mu">Choose how to add a photo. Reading happens on your device; the photo is not uploaded.</p>
 <div class="pills"><button type="button" id="scanCamBtn" class="solid"><i data-i="camera"></i>Take a photo</button><button type="button" id="scanFileBtn" class="alt"><i data-i="file"></i>Choose a file</button></div>
@@ -91,32 +162,34 @@
 <label class="chk" style="margin-top:.7rem"><input type="checkbox" id="scanEnh" checked><span>Enhance the photo first. Turn off for very clean scans.</span></label>
 <img id="scanImg" alt="Your prescription photo" hidden><img id="scanEnhImg" alt="Enhanced version used for reading" hidden>
 <p id="scanStatus" role="status"></p><div id="scanRows"></div><button id="scanAdd" class="solid" hidden>Add confirmed medicines</button> <button type="button" id="scanOk" class="alt" hidden>OK</button></section>
-<div id="medGrid" class="mgrid"></div></div>
+<div id="refillBox2" class="rfbox"></div><div id="medGrid" class="mgrid"></div><section id="endedBox" class="card" hidden><div class="ch"><span class="chip-i ok"><i data-i="checkCircle"></i></span><h2>Completed courses</h2></div><p class="mu" style="margin-top:0">These finished their prescribed days, so MediMind no longer reminds you.</p><div id="endedList"></div></section></div>
 
 <!-- ============ SYMPTOMS: the simple log ============ -->
 <div data-v="symptoms" hidden><div class="ph"><h1>Symptom notes</h1><p class="mu">A personal log to share with your doctor. It is not a diagnosis.</p></div>
 <section class="card"><form id="symF"><div class="full"><p class="opt-h" style="margin-top:0">How are you feeling?</p><div id="sg" class="sg" role="group" aria-label="Choose a symptom"></div></div>
 <label class="f full" id="syOtherWrap" hidden>Describe the symptom<input id="syOther" maxlength="60"></label>
 <div class="full"><p class="opt-h">Severity: <b id="sevTxt" style="color:var(--tx);text-transform:none;letter-spacing:0">3 – Moderate</b></p><div id="sev" class="sev" role="group" aria-label="Severity from 1 to 5"></div></div>
-<label class="f full">Notes (optional)<textarea id="syNote" placeholder="Describe how you feel…"></textarea></label>
+<label class="f full">Notes (optional)<textarea id="syNote" maxlength="1000" placeholder="Describe how you feel…"></textarea></label>
 <details class="more2 full"><summary><i data-i="clock"></i>Date, time and duration</summary><div style="display:flex;flex-wrap:wrap;gap:.8rem"><label class="f">Date<input id="syDate" type="date" required></label><label class="f">Time<input id="syTime" type="time"></label><label class="f">Duration<select id="syDur"><option value="">Not sure</option><option>Less than an hour</option><option>A few hours</option><option>All day</option><option>Several days</option><option>Ongoing</option></select></label></div></details>
+<div id="safety" class="safety full" role="status" hidden><span class="chip-i bad"><i data-i="heart"></i></span><p>If this feels serious or sudden, call your local emergency number.</p><a id="safetyCall" class="solid" href="tel:112"><i data-i="phone"></i><span>Call 112</span></a></div>
 <button class="solid full"><i data-i="plus"></i>Log symptom</button></form><p id="syMsg" role="status"></p></section>
 <section class="card"><div class="ch"><span class="chip-i"><i data-i="trend"></i></span><h2>Last 7 days</h2></div><div class="stats" style="margin:.8rem 0"><div class="stat"><span class="chip-i vio"><i data-i="activity"></i></span><div><b id="y1">0</b><span>Symptoms</span></div></div><div class="stat"><span class="chip-i due"><i data-i="alert"></i></span><div><b id="y2">–</b><span>Avg severity</span></div></div></div><div id="pulse" class="pulse"></div></section>
-<section class="card"><div class="row"><div class="ch"><span class="chip-i"><i data-i="list"></i></span><h2>History</h2></div><div class="pills"><select id="fSym" aria-label="Filter by symptom" style="width:auto"></select><input id="fDate" type="date" aria-label="Filter by date" style="width:auto"><button id="fClear" class="ib alt" type="button" aria-label="Clear filters" data-tip="Clear filters"><i data-i="x"></i></button></div></div><div id="symList"></div></section></div>
+<section class="card"><div class="row"><div class="ch"><span class="chip-i"><i data-i="list"></i></span><h2>History</h2></div><div class="pills"><select id="fSym" aria-label="Filter by symptom" style="width:auto"></select><input id="fDate" type="date" aria-label="Filter by date" style="width:auto"><button id="fClear" class="alt" type="button" hidden><i data-i="x"></i>Clear filters</button></div></div><div id="symList" tabindex="0" aria-label="Symptom history"></div><button type="button" id="symMore" class="alt" hidden></button></section></div>
 
 <!-- ============ PATIENT INFORMATION ============ -->
 <div data-v="health" hidden><div class="ph"><h1>Patient information</h1><p class="mu">Your record, kept private to you. Missing details show as Not provided.</p></div>
 <section class="card" id="pi"><div class="row"><div class="ch"><span class="chip-i"><i data-i="heart"></i></span><h2>Patient details</h2></div><button id="piEdit" class="ib alt" hidden aria-label="Edit patient information" data-tip="Edit"><i data-i="pencil"></i></button></div>
 <div id="piView" hidden><div class="tw"><table class="tbl pi"><thead><tr><th>Field</th><th>Information</th></tr></thead><tbody id="ptable"></tbody></table></div></div>
-<form id="hpForm"><label class="f">Full name<input id="hpName" autocomplete="name"></label><label class="f">Date of birth<input id="hpDob" type="date"></label>
+<form id="hpForm"><label class="f">Full name<input id="hpName" maxlength="120" autocomplete="name"></label><label class="f">Date of birth<input id="hpDob" type="date"></label>
 <label class="f">Blood group<select id="hpBlood"><option value="">Not provided</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
-<label class="f full">Conditions, past surgeries, family history<textarea id="hpCond"></textarea></label><label class="f full">Anything else a new doctor should know<textarea id="hpStruggle"></textarea></label>
+<label class="f full">Conditions, past surgeries, family history<textarea id="hpCond" maxlength="1000"></textarea></label><label class="f full">Anything else a new doctor should know<textarea id="hpStruggle" maxlength="1000"></textarea></label>
 <button id="hpSave" class="solid">Save</button></form><p id="piMsg" role="status"></p></section>
 <div id="accs">
-<details class="acc"><summary><span class="chip-i"><i data-i="share"></i></span>Share with a doctor<i data-i="chevDown" class="chev"></i></summary><div class="body"><p class="mu" style="margin-top:0">Choose what goes into your PDF summary.</p><div class="opts"><label><input type="checkbox" id="xAll" checked> Allergies</label><label><input type="checkbox" id="xCond" checked> Conditions</label><label><input type="checkbox" id="xMed" checked> Medicines</label><label><input type="checkbox" id="xCon" checked> Emergency contacts</label></div><form onsubmit="return false"><input id="pdfPw" type="password" placeholder="Confirm your password" autocomplete="current-password" style="flex:1 1 12rem;width:auto"><button id="pdfBtn" class="solid" type="button"><i data-i="download"></i>Download PDF</button></form><p id="hpMsg" role="status"></p></div></details>
-<details class="acc"><summary><span class="chip-i bad"><i data-i="alert"></i></span>Allergies<i data-i="chevDown" class="chev"></i></summary><div class="body"><div class="tw"><table class="tbl stack"><thead><tr><th>Allergen</th><th>Reaction</th><th><span class="sr">Action</span></th></tr></thead><tbody id="allergies"></tbody></table></div><form data-t="allergies"><input name="allergen" placeholder="Allergen" required style="flex:1 1 10rem;width:auto"><input name="reaction" placeholder="Reaction" style="flex:1 1 10rem;width:auto"><button class="solid"><i data-i="plus"></i>Add allergy</button></form></div></details>
-<details class="acc"><summary><span class="chip-i ok"><i data-i="phone"></i></span>Emergency contacts<i data-i="chevDown" class="chev"></i></summary><div class="body"><div class="tw"><table class="tbl stack"><thead><tr><th>Name</th><th>Phone</th><th><span class="sr">Action</span></th></tr></thead><tbody id="emergency_contacts"></tbody></table></div><form data-t="emergency_contacts"><input name="name" placeholder="Name (doctor, hospital…)" required style="flex:1 1 10rem;width:auto"><input name="phone" type="tel" placeholder="Phone" required style="flex:1 1 10rem;width:auto"><button class="solid"><i data-i="plus"></i>Add contact</button></form></div></details>
-<details class="acc"><summary><span class="chip-i vio"><i data-i="shield"></i></span>My data<i data-i="chevDown" class="chev"></i></summary><div class="body"><p class="mu" style="margin-top:0">You are in control of your information.</p><button id="dlData" class="alt" type="button"><i data-i="download"></i>Download my data</button><form onsubmit="return false" style="margin-top:.8rem"><input id="delConfirm" placeholder="Type DELETE to confirm" style="flex:1 1 12rem;width:auto"><button id="delAcct" type="button" class="alt"><i data-i="trash"></i>Delete my account</button></form><p id="acctMsg" role="status"></p></div></details></div></div>
+<details class="acc"><summary><span class="chip-i"><i data-i="share"></i></span>Share with a doctor<i data-i="chevDown" class="chev"></i></summary><div class="body"><p class="mu" style="margin-top:0">Choose what goes into your PDF summary.</p><div class="opts"><label><input type="checkbox" id="xAll" checked> Allergies</label><label><input type="checkbox" id="xCond" checked> Conditions</label><label><input type="checkbox" id="xMed" checked> Medicines</label><label><input type="checkbox" id="xCon" checked> Family contacts</label></div><form id="pdfForm"><input id="pdfPw" type="password" placeholder="Confirm your password" autocomplete="current-password" style="flex:1 1 12rem;width:auto"><button id="pdfBtn" class="solid" type="button"><i data-i="download"></i>Download PDF</button></form><p id="hpMsg" role="status"></p></div></details>
+<details class="acc"><summary><span class="chip-i bad"><i data-i="alert"></i></span>Allergies<i data-i="chevDown" class="chev"></i></summary><div class="body"><div class="tw"><table class="tbl stack"><thead><tr><th>Allergen</th><th>Reaction</th><th><span class="sr">Action</span></th></tr></thead><tbody id="allergies"></tbody></table></div><label class="nka"><input type="checkbox" id="nka"> No known allergies</label><form data-t="allergies" id="allergyF"><input name="allergen" maxlength="120" placeholder="Allergen" required style="flex:1 1 10rem;width:auto"><input name="reaction" maxlength="300" placeholder="Reaction" style="flex:1 1 10rem;width:auto"><button class="solid"><i data-i="plus"></i>Add allergy</button></form></div></details>
+<details class="acc"><summary><span class="chip-i ok"><i data-i="phone"></i></span>Family contacts<i data-i="chevDown" class="chev"></i></summary><div class="body"><p class="mu" style="margin-top:0">People your doctor can reach. They go into your PDF summary.</p><div class="tw"><table class="tbl stack"><thead><tr><th>Name</th><th>Phone</th><th><span class="sr">Action</span></th></tr></thead><tbody id="famRows"></tbody></table></div><form id="famForm"><input name="name" placeholder="Name (relative, friend…)" required maxlength="80" style="flex:1 1 10rem;width:auto"><input name="phone" type="tel" inputmode="tel" placeholder="Phone" required maxlength="20" style="flex:1 1 10rem;width:auto"><button class="solid"><i data-i="plus"></i>Add contact</button></form><p id="famMsg" class="emgmsg" role="status"></p></div></details>
+<section class="card"><div class="ch"><span class="chip-i bad"><i data-i="siren"></i></span><h2>Emergency numbers</h2></div><p class="mu">Ambulance, fire, police and hospital numbers, ready to call in one tap. These are not shared in your PDF.</p><div class="pills"><button type="button" class="alt" data-emg><i data-i="siren"></i>Open emergency screen</button></div></section>
+</div></div>
 
 <!-- ============ SETTINGS ============ -->
 <div data-v="settings" hidden><div class="ph"><h1>Settings</h1><p class="mu">Reminders and display options, saved on this device.</p></div>
@@ -134,18 +207,31 @@
 <section class="card"><div class="ch"><span class="chip-i vio"><i data-i="moon"></i></span><h2>Quiet hours</h2></div>
 <div class="sr2"><div class="lb"><div><b>Pause repeat reminders overnight</b><small>Doses stay pending in MediMind</small></div></div><button class="sw" id="rQ" role="switch" aria-checked="false" aria-label="Quiet hours"></button></div>
 <div class="tm2" id="rQt"><label class="f" style="flex:0 1 auto">From<input type="time" id="rQs"></label><label class="f" style="flex:0 1 auto">Until<input type="time" id="rQe"></label></div></section>
-<section class="card"><div class="ch"><span class="chip-i ok"><i data-i="palette"></i></span><h2>Display</h2></div><div id="appearBox"></div></section>
+<section class="card"><div class="ch"><span class="chip-i ok"><i data-i="palette"></i></span><h2>Display</h2></div><div id="appearBox"></div>
+<div class="sr2" style="margin-top:.8rem"><div class="lb"><span class="chip-i vio"><i data-i="sparkles"></i></span><div><b>Reduce motion</b><small>Calmer screens: no moving water, confetti or sliding. Starts from your device setting.</small></div></div><button class="sw" id="rMotion" role="switch" aria-checked="false" aria-label="Reduce motion"></button></div></section>
+<section class="card"><div class="ch"><span class="chip-i due"><i data-i="clock"></i></span><h2>Missed doses</h2></div><p class="mu" style="margin-top:0">A dose is marked “Missed” this long after its time:</p><div class="pills" role="group" aria-label="Time before a dose counts as missed"><button data-k="grace" data-val="30">30 min</button><button data-k="grace" data-val="60">1 hour</button><button data-k="grace" data-val="90">90 min</button><button data-k="grace" data-val="120">2 hours</button></div></section>
+<section class="card"><div class="ch"><span class="chip-i"><i data-i="text"></i></span><h2>Language</h2></div><div class="pills" role="group" aria-label="Language"><button data-k="lang" data-val="en" lang="en">English</button><button data-k="lang" data-val="hi" lang="hi">हिन्दी</button><button data-k="lang" data-val="ml" lang="ml">മലയാളം</button></div><p class="mu" style="font-size:.85rem;margin-bottom:0">Menus, buttons and settings change language. Medicine names and what you type stay as you wrote them.</p></section>
+<section class="card"><div class="ch"><span class="chip-i bad"><i data-i="shield"></i></span><h2>Privacy and consent</h2></div>
+<div class="sr2"><div class="lb"><div><b>Keep my settings on my account</b><small>Text size, theme, colors and reminder choices follow you to other devices. Medicines and health details are never part of this.</small></div></div><button class="sw" id="pSync" role="switch" aria-checked="true" aria-label="Keep my settings on my account"></button></div>
+<p class="mu" id="consentInfo" style="margin-bottom:.6rem"></p>
+<div class="pills stack"><button id="dlData" class="alt" type="button" aria-expanded="false" aria-controls="dlPanel"><i data-i="download"></i>Download my data</button></div>
+<div id="dlPanel" class="delpanel dlpanel" hidden><p style="margin-top:0"><b>Download a copy of your data?</b> It saves one file to this device with your medicines, doses, allergies, contacts, health details and symptoms. Keep it somewhere safe, because anyone who has the file can read it.</p><div class="pills"><button id="dlGo" type="button" class="solid"><i data-i="download"></i>Yes, download</button><button id="dlNo" type="button" class="alt">Cancel</button></div></div>
+<div class="pills stack" style="margin-top:.6rem"><button id="delAcct" type="button" class="alt dgr" aria-expanded="false" aria-controls="delPanel"><i data-i="trash"></i>Delete my account</button></div>
+<div id="delPanel" class="delpanel" hidden><p style="margin-top:0"><b>This permanently deletes your account and everything you saved.</b> It cannot be undone. Download your data first if you want a copy.</p>
+<label class="f">Type DELETE to confirm<input id="delConfirm" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE"></label>
+<div class="pills" style="margin-top:.6rem"><button id="delGo" type="button" class="solid dgr" disabled><i data-i="trash"></i>Delete permanently</button><button id="delNo" type="button" class="alt">Keep my account</button></div></div>
+<p id="acctMsg" role="status" class="mu"></p></section>
 </div></div>
 </main></div>
+<div id="emg" hidden><div id="emgScrim"></div><section class="emgbox" role="dialog" aria-modal="true" aria-labelledby="emgT"><div class="emgh"><h2 id="emgT">Emergency</h2><button id="emgClose" type="button" class="ib alt" aria-label="Close emergency screen"><i data-i="x"></i></button></div><div id="emgBody"></div></section></div>
+<div id="cam" hidden><div id="camScrim"></div><div class="cambox" role="dialog" aria-modal="true" aria-labelledby="camT"><div class="row"><h2 id="camT">Take a photo</h2><button type="button" id="camX" class="ib alt" aria-label="Close camera"><i data-i="x"></i></button></div><p id="camMsg" class="mu" role="status">Starting the camera…</p><video id="camV" playsinline muted autoplay></video><div class="pills"><button type="button" id="camSnap" class="solid" disabled><i data-i="camera"></i>Take photo</button><button type="button" id="camNo" class="alt">Cancel</button></div></div></div>
 <div id="drawer" hidden><div id="dScrim"></div><aside role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="row"><h2 id="dTitle"></h2><button id="dClose" class="ib alt" aria-label="Close details" data-tip="Close"><i data-i="x"></i></button></div><div id="dBody"></div></aside></div>
-<footer><div class="fi"><span class="flogo"><img class="lw-l" src="assets/logo-word-light.png" alt="MediMind"><img class="lw-d" src="assets/logo-word-dark.png" alt="MediMind"></span><nav aria-label="Footer"><a href="privacy.html"><i data-i="shield"></i>Privacy notice</a><a href="#settings" data-go="settings"><i data-i="bell"></i>Reminder settings</a><a href="#medicines" data-go="medicines"><i data-i="pill"></i>Medicines</a></nav><small>MediMind is a reminder tool, not medical advice. If something feels serious, call your local emergency number.</small></div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
-<script src="icons.js"></script>
-<script src="remind-core.js"></script>
-<script src="app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-<script src="parser.js"></script><script src="preprocess.js"></script><script src="scan.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="health.js"></script><script src="account.js"></script><script src="meds-data.js"></script><script src="ui.js"></script><script src="reminders.js"></script>
+<footer><div class="fi"><span class="flogo"><img class="lw-l" src="assets/logo-word-ink.png" alt="MediMind"><img class="lw-d" src="assets/logo-word-white.png" alt="MediMind"></span><nav aria-label="Footer"><a href="privacy.html"><i data-i="shield"></i>Privacy notice</a></nav><small>MediMind is a reminder tool, not medical advice. If something feels serious, call your local emergency number.</small></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+<script src="config.js" defer></script>
+<script src="icons.js" defer></script>
+<script src="remind-core.js" defer></script>
+<script src="app.js" defer></script>
+<script src="parser.js" defer></script><script src="preprocess.js" defer></script><script src="scan.js" defer></script>
+<script src="storage.js" defer></script><script src="refill.js" defer></script><script src="health.js" defer></script><script src="account.js" defer></script><script src="meds-data.js" defer></script><script src="art-data.js" defer></script><script src="scene.js" defer></script><script src="hero.js" defer></script><script src="ui.js" defer></script><script src="reminders.js" defer></script><script src="prefs.js" defer></script><script src="emergency.js" defer></script><script src="lang-ml.js" defer></script><script src="lang-hi.js" defer></script><script src="i18n.js" defer></script><script src="offline.js" defer></script>
 </body></html>
