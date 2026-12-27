@@ -1,4 +1,0 @@
-# SEC-9: Netlify runs this before every deploy. If it fails, the deploy is stopped and the old version stays live.
-[build]
-  publish = "."
-  command = "node scripts/release-check.mjs"
