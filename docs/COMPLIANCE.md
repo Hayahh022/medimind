@@ -15,7 +15,7 @@ Health data is "special category" or "sensitive" nearly everywhere, so the bar i
 ## EU/UK GDPR (applies if anyone in the EU/UK can use it)
 - Health data (Art. 9) needs **explicit consent** or another listed ground. Keep the consent record (already stored with a timestamp).
 - Data Protection Impact Assessment (DPIA) is normally required for large-scale health data.
-- Processors: sign Data Processing Agreements with Supabase and Netlify; list them in the notice (done); check transfer rules for data stored outside the EU.
+- Processors: sign Data Processing Agreements with Supabase and GitHub; list them in the notice (done); check transfer rules for data stored outside the EU.
 - Breach notice to the regulator within 72 hours; keep a record of processing.
 - Remove Google Fonts (or self-host) to avoid an IP transfer without a legal basis.
 
@@ -29,4 +29,4 @@ Health data is "special category" or "sensitive" nearly everywhere, so the bar i
 - App-store and Google Play health-app policies, if you publish there.
 
 ## Before onboarding real users: gate list
-1. Legal review done and notice updated. 2. DPAs signed. 3. Region chosen for the database. 4. Incident plan written. 5. Grievance contact published. 6. Penetration test or independent review of `tests/` results. 7. `REQUIRE_CROSS_USER_TESTS=1` live in Netlify and passing.
+1. Legal review done and notice updated. 2. DPAs signed. 3. Region chosen for the database. 4. Incident plan written. 5. Grievance contact published. 6. Penetration test or independent review of `tests/` results. 7. `REQUIRE_CROSS_USER_TESTS=1` set and passing.

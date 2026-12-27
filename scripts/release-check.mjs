@@ -1,4 +1,4 @@
-// SEC-9: the gate that runs before every release (Netlify runs it as the build command; run it yourself with: node scripts/release-check.mjs).
+// SEC-9: the gate that runs before every release (run it with: node scripts/release-check.mjs).
 // 1) static code checks  2) database rule tests on a throw-away Postgres (if installed)  3) cross-user tests against your real Supabase project (if test accounts are configured)
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

@@ -4,7 +4,7 @@ import { join, extname } from 'node:path';
 const root = new URL('..', import.meta.url).pathname, problems = [];
 const SKIP = new Set(['node_modules', '.git', 'research', 'eval', 'tests', 'scripts', 'docs', 'assets']);
 const walk = d => readdirSync(d).flatMap(n => SKIP.has(n) ? [] : statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]);
-const files = walk(root).filter(f => ['.js', '.html', '.ts', '.json', '.webmanifest', '.toml'].includes(extname(f)) || f.endsWith('_headers'));
+const files = walk(root).filter(f => ['.js', '.html', '.ts', '.json', '.webmanifest', '.toml'].includes(extname(f)));
 const rel = f => f.slice(root.length), bad = (f, m) => problems.push(rel(f) + ': ' + m);
 const jwtRole = t => { try { return JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString()).role; } catch { return null; } };
 for (const f of files) {
@@ -30,12 +30,12 @@ for (const f of files) {
   if (/(localStorage|sessionStorage)\.setItem\([^)]*(medicine|allerg|symptom|condition)/i.test(s)) bad(f, 'health data written to browser storage by name');
 }
 // SEC-5: headers
-const H = existsSync(join(root, '_headers')) ? readFileSync(join(root, '_headers'), 'utf8') : '';
-for (const h of ['Strict-Transport-Security', 'Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy']) if (!H.includes(h + ':')) problems.push('_headers: missing ' + h);
-const csp = (H.match(/Content-Security-Policy:\s*(.*)/) || [, ''])[1];
-if (/script-src[^;]*'unsafe-(inline|eval)'/.test(csp)) problems.push('_headers: script-src allows unsafe-inline/unsafe-eval');
-if (!/default-src 'none'/.test(csp) || !/frame-ancestors 'none'/.test(csp) || !/object-src 'none'/.test(csp) || !/upgrade-insecure-requests/.test(csp)) problems.push('_headers: CSP is missing default-src/frame-ancestors/object-src/upgrade-insecure-requests');
-if (/Access-Control-Allow-Origin:\s*\*/i.test(H)) problems.push('_headers: wildcard CORS');
+const H = readFileSync(join(root, 'index.html'), 'utf8');
+if (!H.includes('http-equiv="Content-Security-Policy"')) problems.push('index.html: missing Content-Security-Policy');
+const csp = (H.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1] || "";
+if (/script-src[^;]*'unsafe-(inline|eval)'/.test(csp)) problems.push('index.html: script-src allows unsafe-inline/unsafe-eval');
+if (!/default-src 'none'/.test(csp) || !/object-src 'none'/.test(csp) || !/upgrade-insecure-requests/.test(csp)) problems.push('index.html: CSP is missing default-src/object-src/upgrade-insecure-requests');
+if (/Access-Control-Allow-Origin:\s*\*/i.test(H)) problems.push('index.html: wildcard CORS');
 // SEC-3/4: schema
 const sql = readdirSync(join(root, 'supabase')).filter(f => f.endsWith('.sql')).map(f => readFileSync(join(root, 'supabase', f), 'utf8')).join('\n');
 if (/\b(serial|bigserial|identity)\b/i.test(sql)) problems.push('supabase: sequential ids (serial/identity) found');
