@@ -42,10 +42,18 @@ void main(){
   d+=a.b*vec2(12.*sin(t*.62+1.7+p.x*.003-p.y*.002),4.*cos(t*.62+1.7+p.y*.004));     // leaves, another
   d+=c.g*vec2(9.*sin(t*.6+p.x*.01),15.*sin(t*.5+p.x*.013+1.));                      // small floating leaves
   d+=c.b*vec2(9.*sin(t*.8-p.y*.03+p.x*.01),5.*cos(t*.7+p.x*.02));                   // breeze lines
-  d+=c.r*vec2((p.x-690.)*.012*b,-10.*b);                                            // breath: shoulders, chest, hands
+  float body=max(c.r,a.r*.8), lift=smoothstep(830.,540.,p.y);                         // breath: waist stays still
+  d+=body*b*vec2((p.x-697.)*.055*exp(-pow((p.y-630.)/120.,2.)),-24.*lift);            // chest opens, shoulders and head rise
+  d+=(a.g+a.b)*b*9.*normalize(p-vec2(697.,700.));                                     // leaves open with her
+  // pill, clock and calendar bubbles drift on their own
+  {float w=1.-smoothstep(74.,122.,distance(p,vec2(390.,383.)));d=mix(d,vec2(9.*sin(t*.9+0.0),15.*sin(t*1.2+0.0)),w);}
+  {float w=1.-smoothstep(74.,122.,distance(p,vec2(1055.,320.)));d=mix(d,vec2(9.*sin(t*.9+2.1),15.*sin(t*1.2+2.1)),w);}
+  {float w=1.-smoothstep(74.,122.,distance(p,vec2(1233.,582.)));d=mix(d,vec2(9.*sin(t*.9+4.2),15.*sin(t*1.2+4.2)),w);}
   vec3 col=texture2D(T,(p-d)/S).rgb;
   vec2 q=(p-vec2(700.,660.))/vec2(250.,200.);
   col+=vec3(.95,.82,.45)*.09*b*exp(-dot(q,q));                                      // a faint warmth at the chest on each in-breath
+  float ring=(distance(p,vec2(697.,600.))-(220.+260.*b))/55.;                          // soft halo widening on the in-breath
+  col+=vec3(.55,.75,1.)*.17*b*exp(-ring*ring)*(1.-clamp(c.r+a.r,0.,1.));
   gl_FragColor=vec4(col,1.);
 }`;
   function mkTex(g, unit, im) {
@@ -73,7 +81,7 @@ void main(){
 
   // ---------- drifting leaves and specks (2D canvas on top) ----------
   const R = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-  const LEAFCOL = ['#6E9442', '#8FAE4A', '#A9BE58', '#5C8238'];
+  const LEAFCOL = ['#668BBB', '#88A5CC', '#9DB7D9', '#4D79B2'];
   const leaves = [];
   for (let i = 0; i < 7; i++) {
     const left = i < 3;
@@ -87,7 +95,7 @@ void main(){
   for (let i = 0; i < 22; i++) {
     const k = R();
     specks.push({ x: 60 + R() * 1240, y: 120 + R() * 900, r: 2 + R() * 3.2, sp: 14 + R() * 18, per: 6 + R() * 7, off: R() * 20,
-      col: k < .4 ? '228,185,78' : k < .75 ? '255,252,236' : '155,180,90', a: .55 + R() * .35 });
+      col: k < .4 ? '111,156,214' : k < .75 ? '255,252,236' : '150,185,230', a: .55 + R() * .35 });
   }
   const keepOut = (x, y) => x > 540 && x < 830 && y > 210 && y < 540;          // never over her face
   function drawFX(t) {
@@ -100,7 +108,7 @@ void main(){
       c.save(); c.translate(x * s, y * s); c.rotate(l.r0 + Math.sin(u * 6.28 * l.sp) * .9 + u * 2.4); c.globalAlpha = env * .92;
       const z = l.sz * s * 1.1; c.fillStyle = l.col; c.beginPath(); c.moveTo(0, -z);
       c.bezierCurveTo(z * .78, -z * .5, z * .62, z * .5, 0, z); c.bezierCurveTo(-z * .62, z * .5, -z * .78, -z * .5, 0, -z); c.fill();
-      c.globalAlpha = env * .55; c.strokeStyle = 'rgba(255,252,225,.9)'; c.lineWidth = Math.max(1, z * .07); c.beginPath(); c.moveTo(0, -z * .88); c.lineTo(0, z * .92); c.stroke(); c.restore();
+      c.globalAlpha = env * .55; c.strokeStyle = 'rgba(250,251,253,.9)'; c.lineWidth = Math.max(1, z * .07); c.beginPath(); c.moveTo(0, -z * .88); c.lineTo(0, z * .92); c.stroke(); c.restore();
     }
     for (const p of specks) {
       const u = ((t + p.off) % p.per) / p.per, env = Math.sin(Math.PI * u) ** 1.5;

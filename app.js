@@ -84,20 +84,49 @@ const RF = ['stock', 'pack_size', 'pills_per_dose', 'course_days', 'start_date',
 const noRf = r => Object.fromEntries(Object.entries(r).filter(([k]) => !RF.includes(k)));
 const rfMissing = e => !!e && /stock|pack_size|pills_per_dose|course_days|start_date|refill_|schema cache/i.test(e.message);
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-CA'); };
-let uid = '';
+let uid = '', loadedDay = '';
+setInterval(() => { if (loadedDay && loadedDay !== today()) load(); }, 60000);
+// "How often?" control shared by the add and edit forms. read() gives the columns to save, or null if incomplete.
+function MMFreq(box, m = {}) {
+  const el = (t, p, a) => { const e = Object.assign(document.createElement(t), a); if (p) p.append(e); return e; };
+  const field = (text, tag, a) => { const l = el('label', box, { className: 'f', textContent: text }); return [el(tag, l, a), l]; };
+  box.replaceChildren();
+  const [how] = field('How often?', 'select'), [every, evL] = field('Every', 'input', { type: 'number', min: 1, max: 365, value: m.repeat_every || 2 });
+  const [unit, unL] = field('Period', 'select'), dayBox = el('fieldset', box, { className: 'f days' }); el('legend', dayBox, { textContent: 'On these days' });
+  const checks = [1, 2, 3, 4, 5, 6, 0].map(i => { const l = el('label', dayBox, { textContent: ' ' + 'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[i] + ' ' }), c = el('input', null, { type: 'checkbox', value: i, checked: (m.repeat_days || []).includes(i) }); l.prepend(c); return c; });
+  const [start, stL] = field('Starting on', 'input', { type: 'date', value: m.repeat_start || today() }), note = el('p', box, { className: 'mu' });
+  [['daily', 'Every day'], ['alt', 'Alternate days'], ['days', 'Certain weekdays'], ['week', 'Weekly'], ['month', 'Monthly'], ['custom', 'Custom']].forEach(([v, t]) => el('option', how, { value: v, textContent: t }));
+  [['day', 'days'], ['week', 'weeks'], ['month', 'months']].forEach(([v, t]) => el('option', unit, { value: v, textContent: t }));
+  const u = m.repeat_unit, n = m.repeat_every || 1, d = m.repeat_days || [];
+  how.value = !u ? 'daily' : d.length && n === 1 ? 'days' : d.length ? 'custom' : u === 'day' && n === 2 ? 'alt' : u !== 'day' && n === 1 ? u : 'custom';
+  unit.value = u || 'day';
+  const read = () => {
+    const h = how.value; if (h === 'daily') return { repeat_unit: null, repeat_every: 1, repeat_days: null, repeat_start: null };
+    const c = h === 'custom', ru = c ? unit.value : { alt: 'day', days: 'week', week: 'week', month: 'month' }[h], re = c ? +every.value : h === 'alt' ? 2 : 1;
+    const rd = h === 'days' || (c && ru === 'week') ? checks.filter(x => x.checked).map(x => +x.value) : null;
+    if (!start.value || !Number.isInteger(re) || re < 1 || re > 365 || (h === 'days' && !rd.length)) return null;
+    return { repeat_unit: ru, repeat_every: re, repeat_days: rd && rd.length ? rd : null, repeat_start: start.value };
+  };
+  const show = () => {
+    const h = how.value, v = read(); evL.hidden = unL.hidden = h !== 'custom'; dayBox.hidden = !(h === 'days' || (h === 'custom' && unit.value === 'week')); stL.hidden = h === 'daily'; note.hidden = h === 'daily';
+    note.textContent = v ? 'Next doses: ' + MMCore.next(v, start.value > today() ? start.value : today(), 3).map(x => new Date(x + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })).join(', ') : 'Choose the days and a start date.';
+  };
+  box.oninput = box.onchange = show; show();
+  return { read };
+}
 async function load() {
   const O = window.MMOffline; if (O) await O.flush();                      // send any "Taken" taps made while offline first
   const [m, l] = await Promise.all([db.from('medicines').select('*').order('time'),
     db.from('dose_logs').select('medicine_id,day,taken_at').gte('day', daysAgo(6))]);
-  let all = m.data || [], hist = l.data || [], offline = false; const t = today();
+  let all = m.data || [], hist = l.data || [], offline = false; const t = today(); loadedDay = t;
   if (O && (m.error || l.error) && (O.isNet(m.error) || O.isNet(l.error))) { const sn = O.restore(uid); if (sn) { all = sn.all; hist = sn.hist; offline = true; } }   // no connection: use the saved copy
   else if (O && !m.error && !l.error) O.save(uid, all, hist);
   if (O) ({ all, hist } = O.overlay(all, hist));
   if (all.length) rfReady = 'pills_per_dose' in all[0];
   // A medicine with a prescribed course (course_days) stops here once its last day has passed: no doses, no reminders.
-  const over = r => r.course_days && r.start_date && t > addDays(r.start_date, r.course_days - 1), meds = all.filter(r => !over(r)), ended = all.filter(over);
+  const over = r => r.course_days && r.start_date && t > addDays(r.start_date, r.course_days - 1), live = all.filter(r => !over(r)), meds = live.filter(r => MMCore.due(r, t)), later = live.filter(r => !MMCore.due(r, t)), ended = all.filter(over);
   const taken = new Set(hist.filter(r => r.day === t).map(r => r.medicine_id));
-  document.dispatchEvent(new CustomEvent('mm:data', { detail: { meds, ended, taken, hist, offline } }));
+  document.dispatchEvent(new CustomEvent('mm:data', { detail: { meds, later, ended, taken, hist, offline } }));
   if (!offline) { list('allergies'); }
 }
 // Record or undo ONE dose. Marking twice is harmless (ignoreDuplicates), so a double tap or a notification plus a tap never makes two records.

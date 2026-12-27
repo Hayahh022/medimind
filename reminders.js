@@ -22,7 +22,7 @@
   const post = m => { const w = reg && (reg.active || navigator.serviceWorker.controller); if (w) w.postMessage(m); };
   const data = () => A() ? A().data() : null;
   function sync(extra) {
-    const d = data(); if (!d) return; post({ type: 'sync', day: day(), user: A().userKey(), prefs: P, snoozes: SN, meds: d.meds.map(m => ({ id: m.id, name: m.name, dose: m.dose, time: m.time.slice(0, 5) })), taken: [...d.taken], ...extra });
+    const d = data(); if (!d) return; post({ type: 'sync', day: day(), user: A().userKey(), prefs: P, snoozes: SN, meds: [...d.meds, ...(d.later || [])].map(m => ({ repeat_unit: m.repeat_unit, repeat_every: m.repeat_every, repeat_days: m.repeat_days, repeat_start: m.repeat_start, id: m.id, name: m.name, dose: m.dose, time: m.time.slice(0, 5) })), taken: [...d.taken], ...extra });
     if (!reg && P.on && perm() === 'granted') fallback();
   }
   function fallback() {                                         // no service worker (e.g. plain http): notify from the page, only while it is open

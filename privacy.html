@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'wasm-unsafe-eval'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://xlpjpqaurejrsehhuazx.supabase.co; connect-src 'self' https://xlpjpqaurejrsehhuazx.supabase.co wss://xlpjpqaurejrsehhuazx.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://tessdata.projectnaptha.com https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MediMind privacy notice</title><link rel="stylesheet" href="styles.css"><script src="theme-init.js"></script></head>
 <body><main><section>
 <h1>Privacy notice</h1>
@@ -17,7 +19,7 @@
 <h2>How we protect it</h2>
 <p>Everything travels over HTTPS. Every request is tied to your signed-in account, and the database itself only returns rows that belong to you (or that you chose to share read-only with a caregiver, which you can stop at any time). Prescription files, if you save any, go to private storage in a folder only you can open and are shown through links that expire after one minute. Secret keys stay on the server, never in the app. Your health details are never put in web addresses, logs, analytics or error messages. The app has no advertising or tracking code, and sets no cookies.</p>
 <h2>Other companies that handle data</h2>
-<p>Supabase (database and login), Netlify (website hosting), jsDelivr and cdnjs (code libraries), and Google Fonts (text styles). The last three can see your IP address when your browser fetches from them; none of them receive your health data.</p>
+<p>Supabase (database and login), GitHub Pages (website hosting), jsDelivr and cdnjs (code libraries), and Google Fonts (text styles). GitHub Pages and the last two can see your IP address when your browser fetches from them; none of them receive your health data.</p>
 <h2>Settings and offline copy</h2>
 <p>Your display and reminder choices (text size, theme, colors, language, reminder times) are kept on your device and, unless you switch it off in Settings, on your account so they follow you to other devices. They never include medicines or health details. To work without a connection, MediMind keeps today’s medicine schedule and recent dose records on your device, plus any “taken” taps waiting to sync; this copy is removed when you sign out.</p>
 <h2>Your choices</h2>

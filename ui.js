@@ -110,16 +110,16 @@
   function celebrateIfPending() {                         // plays at most once per user per day; refresh / back button / revisits never replay it
     if (cur !== 'home' || !allDone() || !lsGet(ckey('pend')) || lsGet(ckey('done'))) return;
     lsSet(ckey('done'), '1'); lsDel(ckey('pend')); const card = $('sumCard'), box = card.querySelector('.confetti'); box.replaceChildren(); card.classList.add('play');
-    for (let i = 0; i < (reducedMotion() ? 0 : 26); i++) { const p = mk('i'); p.style.left = Math.random() * 100 + '%'; p.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px'); p.style.animationDelay = Math.random() * 1 + 's'; p.style.background = ['#BCCB8A', 'var(--up)', 'var(--vio)', 'var(--due)'][i % 4]; box.append(p); }
+    for (let i = 0; i < (reducedMotion() ? 0 : 26); i++) { const p = mk('i'); p.style.left = Math.random() * 100 + '%'; p.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px'); p.style.animationDelay = Math.random() * 1 + 's'; p.style.background = ['#B4C6DE', 'var(--up)', 'var(--vio)', 'var(--due)'][i % 4]; box.append(p); }
     setTimeout(() => { box.replaceChildren(); card.classList.remove('play'); }, 5200);
   }
   function adherence() {                                  // taken / expected over 7 days; doses still upcoming today and medicines added later are not counted
     const got = new Set((data.hist || []).map(r => r.medicine_id + '|' + r.day)), t = today(); let exp = 0, tk = 0;
-    for (let i = 0; i < 7; i++) { const d = daysAgo(i); data.meds.forEach(m => { if (m.created_at && new Date(m.created_at).toLocaleDateString('en-CA') > d) return;
+    for (let i = 0; i < 7; i++) { const d = daysAgo(i); [...data.meds, ...(data.later || [])].forEach(m => { if (!MMCore.due(m, d)) return; if (m.created_at && new Date(m.created_at).toLocaleDateString('en-CA') > d) return;
       if (d === t && stOf(m) === 'up') return; exp++; if (got.has(m.id + '|' + d)) tk++; }); }
     return exp ? Math.round(tk / exp * 100) : null;
   }
-  const groups = () => { const g = {}; data.meds.forEach(m => { const k = m.name + '|' + (m.dose || ''); (g[k] = g[k] || { m, ds: [] }).ds.push(m); }); return Object.values(g).map(x => (x.ds.sort((a, b) => a.time.localeCompare(b.time)), x)); };
+  const groups = (list = data.meds) => { const g = {}; list.forEach(m => { const k = m.name + '|' + (m.dose || ''); (g[k] = g[k] || { m, ds: [] }).ds.push(m); }); return Object.values(g).map(x => (x.ds.sort((a, b) => a.time.localeCompare(b.time)), x)); };
   const medIcon = () => { const s = mk('span', 'chip-i'); s.append(ic('pill')); return s; };
   const tick = m => { const b = mk('button', 'ib ok'); b.append(ic('check')); b.dataset.tip = 'Mark as taken'; b.setAttribute('aria-label', `Mark ${m.name} at ${fmt(m.time)} as taken`); b.onclick = () => toggle(m); return b; };
   function doseBadge(m) { const s = stOf(m), u = s === 'taken' ? 0 : snz(m.id); return u > Date.now() ? badge('snz', 'Snoozed to ' + new Date(u).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) : badge(s); }
@@ -154,14 +154,14 @@
     const ml = $('missList'); ml.replaceChildren(); const ms = meds.filter(m => stOf(m) === 'missed'); $('missBox').hidden = !ms.length;
     ms.forEach(m => { const d = mk('div', 'mm'), t = mk('div'); t.append(mk('b', '', `${m.name} · ${fmt(m.time)}`), mk('p', '', m.if_missed || 'Ask your doctor or pharmacist what to do about this dose. Never double up unless they tell you to.')); d.append(medIcon(), t); ml.append(d); });
     // dashboard: medicines preview
-    const dm = $('dmeds'); dm.replaceChildren(); groups().slice(0, 8).forEach(g => { const p = mk('span', 'pmc'); p.append(ic('pill'), mk('b', '', g.m.name), mk('span', 'mu', g.m.dose || '')); dm.append(p); });
+    const dm = $('dmeds'); dm.replaceChildren(); groups([...data.meds, ...(data.later || [])]).slice(0, 8).forEach(g => { const p = mk('span', 'pmc'); p.append(ic('pill'), mk('b', '', g.m.name), mk('span', 'mu', g.m.dose || '')); dm.append(p); });
     if (!dm.children.length) dm.append(mk('span', 'mu', 'No medicines yet.'));
     medCards(); celebrateIfPending();
   }
 
   // ---------- Medicine cards ----------
   function medCards() {
-    const box = $('medGrid'); box.replaceChildren(); const gs = groups();
+    const box = $('medGrid'); box.replaceChildren(); const gs = groups([...data.meds, ...(data.later || [])]);
     if (!gs.length) box.append(mk('p', 'mu', 'No medicines yet. Use “Add medicine” or “Scan prescription”.'));
     gs.forEach(g => { const m = g.m, a = mk('article', 'mc'), top = mk('div', 'top2'), tx = mk('div', 'tx'), pu = m.purpose || usesFor(m.name);
       tx.append(mk('h3', '', m.name)); if (pu) tx.append(mk('p', 'pu', pu));
@@ -169,6 +169,7 @@
         ib('trash', 'Delete', 'bad', async () => { if (confirm('Remove ' + m.name + ' and all its doses?')) { await db.from('medicines').delete().in('id', g.ds.map(d => d.id)); load(); } }));
       top.append(medIcon(), tx, acts); a.append(top);
       const tg = mk('div', 'tags'); if (m.dose) tg.append(mk('span', 'tag', m.dose));
+      if (m.repeat_unit) tg.append(mk('span', 'tag', MMCore.label(m) + ' · next ' + MMRefill.dayFmt(MMCore.next(m, today(), 1)[0])));
       g.ds.forEach(d => { const t = mk('span', 'tag t'); t.append(ic('clock'), document.createTextNode(d.time.slice(0, 5))); tg.append(t); }); a.append(tg);
       const ri = MMRefill.info(g, today(), data.taken);                                // course progress and pills left
       if (ri.end) { const t = mk('span', 'tag'); t.append(ic('calendar'), document.createTextNode(ri.courseLeft === 1 ? 'Last day of course' : `Day ${ri.day} of ${m.course_days}`)); tg.append(t); }
@@ -218,6 +219,7 @@
     const tf = mk('fieldset', 'f full'), rows = []; tf.append(mk('legend', '', 'Dose times'));
     const addRow = (id, val) => { const r = mk('div', 'pwrow'), i = mk('input'), o = { id, i }; i.type = 'time'; i.value = val; i.required = true; i.setAttribute('aria-label', 'Dose time');
       const x = ib('trash', 'Remove this time', 'bad', () => { r.remove(); rows.splice(rows.indexOf(o), 1); }); x.type = 'button'; rows.push(o); r.append(i, x); tf.insertBefore(r, add); };
+    const fq = mk('div', 'full'), freq = MMFreq(fq, m); f.append(fq);
     const add = mk('button', 'alt'); add.type = 'button'; add.append(ic('plus'), document.createTextNode('Add another time')); add.onclick = () => addRow(null, ''); tf.append(add); ds.forEach(x => addRow(x.id, x.time.slice(0, 5))); f.append(tf);
     const save = mk('button', 'solid', 'Save changes'), cancel = mk('button', 'alt', 'Cancel'); cancel.type = 'button'; cancel.onclick = () => openDrawer(g, true); f.append(save, cancel, msg);
     f.onsubmit = async e => { e.preventDefault(); if (!n.value.trim() || !rows.length) return msg.textContent = 'Please keep a name and at least one dose time.';
@@ -226,11 +228,12 @@
       const had = RF.some(k => m[k] != null && !['pills_per_dose', 'refill_days', 'start_date'].includes(k)), used = rfReady !== false && (cdI.value.trim() || skI.value.trim() || had);
       const rf = used ? { course_days: cdI.value.trim() ? +cdI.value : null, stock: skI.value.trim() ? +skI.value : null, pills_per_dose: +ppI.value || 1, refill_days: +rdI.value || 7,
         start_date: m.start_date || (cdI.value.trim() ? today() : null), ...(skI.value.trim() && +skI.value !== m.stock ? { pack_size: +skI.value, refill_snooze: null } : {}) } : {};
-      const base = { name: n.value.trim(), dose: d.value.trim(), purpose: p.value.trim(), if_missed: im.value.trim(), ...rf }, keep = rows.filter(r => r.id), keepIds = keep.map(r => r.id); let err = null;
+      const rep = freq.read(); if (!rep) return msg.textContent = 'Please choose the days and a start date.';
+      const base = { ...(rep.repeat_unit || 'repeat_unit' in m ? rep : {}), name: n.value.trim(), dose: d.value.trim(), purpose: p.value.trim(), if_missed: im.value.trim(), ...rf }, keep = rows.filter(r => r.id), keepIds = keep.map(r => r.id); let err = null;
       for (const r of keep) { const { error } = await db.from('medicines').update({ ...base, time: r.i.value }).eq('id', r.id); err = err || error; }
       const fresh = rows.filter(r => !r.id); if (fresh.length) { const { error } = await db.from('medicines').insert(fresh.map(r => ({ ...base, time: r.i.value }))); err = err || error; }
       const gone = ds.filter(x => !keepIds.includes(x.id)).map(x => x.id); if (gone.length) { const { error } = await db.from('medicines').delete().in('id', gone); err = err || error; }
-      if (err) return msg.textContent = rfMissing(err) ? 'Course and supply can’t be saved yet: this app’s database still needs a one-time update by whoever set it up.' : friendly(err); closeDrawer(); load(); };
+      if (err) return msg.textContent = /repeat_/.test(err.message) ? 'Frequency can’t be saved yet: run supabase/migration_frequency.sql.' : rfMissing(err) ? 'Course and supply can’t be saved yet: this app’s database still needs a one-time update by whoever set it up.' : friendly(err); closeDrawer(); load(); };
     b.append(f); n.focus();
   }
   let drawT = 0;
@@ -249,8 +252,9 @@
   const medDirty = () => [$('mn'), $('md'), $('mp'), $('mi')].some(i => i.value.trim()) || Q('.mtime').some(i => i.value) || Q('.mtime').length > 1;
   function closeMed(ask) { if (ask && medDirty() && !confirm('Discard this medicine? What you typed has not been saved.')) return false; $('medForm').reset(); $('medForm').querySelector('details.more2').open = false; $('mtimes').replaceChildren(); $('medMsg').textContent = ''; $('addMed').hidden = true; return true; }
   function setScan(open) { $('scanCard').hidden = !open; $('scanToggle').setAttribute('aria-expanded', String(open)); }
-  $('addMedBtn').onclick = () => { if ($('addMed').hidden) { setScan(false); $('mtimes').replaceChildren(); timeRow(''); $('addMed').hidden = false; $('mn').focus(); } else closeMed(true); };
+  $('addMedBtn').onclick = () => { if ($('addMed').hidden) { setScan(false); addFreq = MMFreq($('freqBox')); $('mtimes').replaceChildren(); timeRow(''); $('addMed').hidden = false; $('mn').focus(); } else closeMed(true); };
   $('scanToggle').onclick = () => { if ($('scanCard').hidden) { if (!$('addMed').hidden && !closeMed(true)) return; setScan(true); $('scanCard').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' }); } else setScan(false); };
+  let addFreq;
   $('medCancel').onclick = () => closeMed(true);
   $('addTime').onclick = () => timeRow('').focus();
   $('medForm').onsubmit = async e => { e.preventDefault(); const times = [...new Set(Q('.mtime').map(i => i.value).filter(Boolean))];
@@ -259,8 +263,10 @@
     const cd = $('mcd').value.trim(), sk = $('ms').value.trim(), bad = (v, lo) => v !== '' && !(Number.isInteger(+v) && +v >= lo);
     if (bad(cd, 1) || bad(sk, 0) || bad($('mpp').value, 1) || bad($('mrd').value, 1)) return $('medMsg').textContent = 'Please use whole numbers for days and pills.';
     const rf = cd || sk ? { pills_per_dose: +$('mpp').value || 1, refill_days: +$('mrd').value || 7, ...(cd && { course_days: +cd, start_date: today() }), ...(sk && { stock: +sk, pack_size: +sk }) } : {};
-    const rows = times.map(t => ({ name: $('mn').value.trim(), dose: $('md').value.trim(), time: t, purpose: $('mp').value.trim(), if_missed: $('mi').value.trim(), ...rf }));
+    const rep = addFreq.read(); if (!rep) return $('medMsg').textContent = 'Please choose the days and a start date.';
+    const rows = times.map(t => ({ ...(rep.repeat_unit ? rep : {}), name: $('mn').value.trim(), dose: $('md').value.trim(), time: t, purpose: $('mp').value.trim(), if_missed: $('mi').value.trim(), ...rf }));
     let { error } = await db.from('medicines').insert(rows), tip = '';
+    if (error && /repeat_/.test(error.message)) return $('medMsg').textContent = 'Frequency can’t be saved yet: run supabase/migration_frequency.sql.';
     if (error && rfMissing(error) && Object.keys(rf).length) { ({ error } = await db.from('medicines').insert(rows.map(noRf))); tip = 'Medicine saved. Course and supply can’t be saved yet: the app’s database needs a one-time update.'; }
     if (error) return $('medMsg').textContent = friendly(error); closeMed(false); load(); if (tip) toast(tip); };
 
@@ -285,7 +291,7 @@
   }));
 
   // ---------- Symptoms: simple log ----------
-  const SYMS = [['Headache', 'zap', 'var(--vio)'], ['Cramps', 'waves', 'var(--up)'], ['Fatigue', 'battery', 'var(--due)'], ['Nausea', 'frown', 'var(--ok)'], ['Dizziness', 'rotate', 'var(--teal)'], ['Back pain', 'person', '#F97316'],
+  const SYMS = [['Headache', 'zap', 'var(--vio)'], ['Cramps', 'waves', 'var(--up)'], ['Fatigue', 'battery', 'var(--due)'], ['Nausea', 'frown', 'var(--ok)'], ['Dizziness', 'rotate', 'var(--teal)'], ['Back pain', 'person', '#6C9DDD'],
     ['Chest pain', 'heart', 'var(--bad)'], ['Fever', 'thermo', 'var(--bad)'], ['Shortness of breath', 'wind', 'var(--up)'], ['Joint pain', 'bone', 'var(--vio)'], ['Other', 'more', 'var(--mu)']];
   const SEV = ['Very mild', 'Mild', 'Moderate', 'Strong', 'Severe'], symMeta = n => SYMS.find(s => s[0] === n) || SYMS[SYMS.length - 1], SEVC = [1, 2, 3, 4, 5].map(n => `var(--sev${n})`);
   let selSym = '', selSev = 3;

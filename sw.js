@@ -9,7 +9,7 @@ const say = async m => (await clients.matchAll({ type: 'window', includeUncontro
 const merge = (a = {}, b = {}) => { const o = { ...a }; for (const k in b) if (!o[k] || b[k].until > o[k].until) o[k] = b[k]; return o; };
 
 // ---------- Offline: keep the app itself (never your health data) so it opens without a connection ----------
-const CACHE = 'mm-shell-v28', CDN = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const CACHE = 'mm-shell-v40', CDN = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = ['./', 'index.html', 'privacy.html', 'styles.css', 'hero.css', 'manifest.webmanifest', 'config.js', 'theme-init.js', 'storage.js', 'icons.js', 'remind-core.js', 'app.js', 'parser.js', 'preprocess.js', 'scan.js', 'refill.js', 'health.js',
   'account.js', 'meds-data.js', 'art-data.js', 'scene.js', 'hero.js', 'ui.js', 'reminders.js', 'prefs.js', 'lang-hi.js', 'lang-ml.js', 'emergency.js', 'i18n.js', 'offline.js', 'assets/favicon.png', 'assets/icon-192.png', 'assets/logo-word-light.png', 'assets/logo-word-dark.png', 'assets/logo-word-ink.png', 'assets/logo-word-white.png', 'assets/hero-art.jpg', 'assets/hero-art-dark.jpg'];
 const LIBS = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];   // needed to start the app, so saved at install (the first visit loads it before this worker is in charge)

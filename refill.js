@@ -16,9 +16,9 @@
     if (end) r.day = Math.min(m.course_days, diff(m.start_date, t) + 1);
     if (!r.tracked) return r;
     const todayLeft = g.ds.filter(d => !taken.has(d.id)).length;
-    r.supply = Math.floor(m.stock / perDay);                                           // full days the pills will last
-    r.runOut = addDays(t, r.supply);
-    r.need = courseLeft == null ? Infinity : (courseLeft - 1) * perDay + todayLeft * per;   // pills still needed to finish the course
+    const full = Math.floor(m.stock / perDay);                                        // dose days the pills cover
+    r.runOut = MMCore.next(m, t, full + 1)[full] || addDays(t, full); r.supply = diff(t, r.runOut);   // calendar days until they run short
+    r.need = courseLeft == null ? Infinity : Array.from({ length: Math.max(0, courseLeft - 1) }, (_, i) => addDays(t, i + 1)).filter(d => MMCore.due(m, d)).length * perDay + (MMCore.due(m, t) ? todayLeft * per : 0);   // pills still needed to finish the course
     r.short = m.stock < r.need;                                                         // a course that is already covered never asks for a refill
     r.out = m.stock < per;
     r.snoozed = !!m.refill_snooze && m.refill_snooze > t;
